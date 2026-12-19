@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Wealth Compass — Year of the Dog</title>
+<meta name="description" content="Interactive Feng Shui wealth compass tuned for Year of the Dog people. Find your personal wealth sectors and place your Money Frog, Wealth Ship, and Dog figurine with confidence." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120a06'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23d4a24c' stroke-width='2'/%3E%3Cpath d='M32 12 L34 30 L52 32 L34 34 L32 52 L30 34 L12 32 L30 30 Z' fill='%23d4a24c'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Wealth Compass home">
+      <svg class="brand-mark" width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
+        <path d="M32 6 L34.5 30 L58 32 L34.5 34 L32 58 L29.5 34 L6 32 L29.5 30 Z" fill="currentColor"/>
+        <circle cx="32" cy="32" r="3" fill="#120a06"/>
+      </svg>
+      <span class="brand-name"><span data-i18n="brand.name">Wealth Compass</span><span class="brand-sub"> · <span data-i18n="brand.sub">旺財羅盤</span></span></span>
+    </a>
+    <nav class="site-nav">
+      <a href="#calculator" data-i18n="nav.zodiac">Zodiac</a>
+      <a href="#kua" data-i18n="nav.kua">Kua</a>
+      <a href="#luopan" data-i18n="nav.compass">Compass</a>
+      <a href="#placements" data-i18n="nav.placements">Placements</a>
+    </nav>
+    <button type="button" id="lang-toggle" class="lang-toggle" data-i18n="lang.toggle" data-i18n-attr="aria-label:lang.toggle.aria" aria-label="Switch to Traditional Chinese">中文</button>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <p class="eyebrow" data-i18n="hero.eyebrow">Year of the Dog · 戌 · Earth Dog · Yang</p>
+      <h1><span data-i18n="hero.title.line1">Your wealth corners,</span><br/><span data-i18n="hero.title.line2_a">tuned to the </span><em data-i18n="hero.title.line2_em">Year of the Dog</em><span data-i18n="hero.title.line2_b">.</span></h1>
+      <p class="lede" data-i18n="hero.lede">A precision Luo Pan that reads any of the twelve zodiac signs — your fixed direction, your triangle of affinity, your personal best wealth corner, and how 2026 (Year of the Dog) affects you. Dog natives get a primary spotlight; everyone else gets a personalized overlay.</p>
+      <div class="hero-meta">
+        <span data-i18n-html="hero.meta.dog"><b>307.5°–337.5°</b> · Primary Dog sector (NW)</span>
+        <span data-i18n-html="hero.meta.horse"><b>157.5°–187.5°</b> · Horse ally (S)</span>
+        <span data-i18n-html="hero.meta.tiger"><b>37.5°–67.5°</b> · Tiger ally (NE)</span>
+        <span data-i18n-html="hero.meta.se"><b>112.5°–157.5°</b> · Southeast wealth</span>
+      </div>
+    </section>
+
+    <!-- CALCULATOR -->
+    <section id="calculator" class="panel">
+      <div class="panel-head">
+        <span class="step" data-i18n="calc.step">01</span>
+        <h2 data-i18n="calc.heading">Confirm your zodiac</h2>
+        <p data-i18n="calc.intro">The Chinese zodiac year changes on the Lunar New Year, not January 1. Enter your birth date and local time so we resolve borderline cases correctly.</p>
+      </div>
+
+      <form id="zodiac-form" class="form" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="birth-date" data-i18n="calc.label.date">Birth date</label>
+          <input type="date" id="birth-date" required min="1900-01-01" max="2050-12-31" />
+        </div>
+        <div class="field">
+          <label for="birth-time"><span data-i18n="calc.label.time">Birth time</span> <span class="hint" data-i18n="calc.hint.time">(local, sharpens hour pillar)</span></label>
+          <input type="time" id="birth-time" value="12:00" />
+        </div>
+        <div class="field">
+          <label><span data-i18n="calc.label.gender">Gender</span> <span class="hint" data-i18n="calc.hint.gender">(needed for Kua)</span></label>
+          <div class="gender-group">
+            <label class="gender-opt"><input type="radio" name="gender" value="male" checked><span data-i18n="calc.gender.male">Male</span></label>
+            <label class="gender-opt"><input type="radio" name="gender" value="female"><span data-i18n="calc.gender.female">Female</span></label>
+          </div>
+        </div>
+        <div class="field field-actions">
+          <button type="submit" class="btn primary" data-i18n="calc.btn.submit">Reveal my sign</button>
+          <button type="button" id="example-btn" class="btn ghost" data-i18n="calc.btn.example">Try 1982</button>
+        </div>
+      </form>
+
+      <div id="zodiac-result" class="result hidden" aria-live="polite"></div>
+    </section>
+
+    <!-- KUA NUMBER -->
+    <section id="kua" class="panel">
+      <div class="panel-head">
+        <span class="step" data-i18n="kua.step">02</span>
+        <h2 data-i18n="kua.heading">Your Kua number</h2>
+        <p data-i18n-html="kua.intro">The Kua (八宅 / Eight Mansions) splits people into two groups — East and West — each with four auspicious and four inauspicious directions. We compute it from the same birth date you entered above. Sit, work, and sleep facing your <em>Sheng Chi</em> direction whenever possible.</p>
+      </div>
+
+      <div id="kua-result" class="kua-result">
+        <div class="kua-empty">
+          <p data-i18n="kua.empty">Enter your birth date in step 01 to compute your Kua number.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPASS -->
+    <section id="luopan" class="panel compass-panel">
+      <div class="panel-head">
+        <span class="step" data-i18n="compass.step">03</span>
+        <h2 data-i18n="compass.heading">Your wealth Luo Pan</h2>
+        <p data-i18n-html="compass.intro">Stand at the center of your home or office, face away from the wall, and align <b>0° / North</b> with your actual north (use any phone compass app). The highlighted rings are where to channel wealth chi.</p>
+      </div>
+
+      <div class="compass-toolbar">
+        <div class="toggle-group" role="group" aria-label="Compass overlays">
+          <label class="toggle">
+            <input type="checkbox" id="toggle-dog" checked>
+            <span data-i18n="compass.toggle.dog">Dog wealth sectors</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="toggle-kua">
+            <span data-i18n="compass.toggle.kua">My Kua directions</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="toggle-stars">
+            <span data-i18n="compass.toggle.stars">2026 Flying Stars</span>
+          </label>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" id="pdf-btn" class="btn ghost btn-pdf">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/>
+            </svg>
+            <span data-i18n="compass.btn.pdf">Print cheat sheet</span>
+          </button>
+          <button type="button" id="clear-btn" class="btn ghost btn-clear is-hidden" hidden
+                  data-i18n-attr="aria-label:compass.btn.clear.aria"
+                  aria-label="Clear all entered birth data and reset the page">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m1 0v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6h10z"/>
+              <path d="M10 11v6M14 11v6"/>
+            </svg>
+            <span data-i18n="compass.btn.clear">Clear my data</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="compass-wrap">
+        <div class="compass-stage">
+          <svg id="compass" viewBox="-280 -280 560 560" role="img" aria-label="Feng Shui wealth compass for Year of the Dog">
+            <!-- rings, sectors, labels rendered by JS -->
+          </svg>
+          <div class="compass-controls">
+            <label for="rotation"><span data-i18n="compass.heading.label">Compass heading</span>
+              <span class="rot-readout"><span id="rot-value">0</span>°</span>
+            </label>
+            <input type="range" id="rotation" min="0" max="360" step="1" value="0" />
+            <div class="rot-buttons">
+              <button type="button" data-rot="0">N · 0°</button>
+              <button type="button" data-rot="90">E · 90°</button>
+              <button type="button" data-rot="180">S · 180°</button>
+              <button type="button" data-rot="270">W · 270°</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="legend">
+          <h3 data-i18n="compass.legend.title">Sector legend</h3>
+          <p class="legend-sub" data-i18n-html="compass.legend.sub">By default the Luo Pan shows the <b>Dog-year reference set</b>. Once you enter your birth date above, the gold and green arcs re-tune to <b>your</b> sign’s primary corner and trine allies.</p>
+          <ul>
+            <li><span class="dot dot-dog"></span><div><b data-i18n="compass.legend.primary.title">Primary corner</b><span data-i18n="compass.legend.primary.desc">Your own zodiac’s 30° sector — anchor your wealth enhancers here.</span></div></li>
+            <li><span class="dot dot-tiger"></span><div><b data-i18n="compass.legend.allies.title">Trine allies (san he)</b><span data-i18n="compass.legend.allies.desc">The two signs four positions away from yours. Reinforce the primary corner.</span></div></li>
+            <li><span class="dot dot-se"></span><div><b data-i18n="compass.legend.se.title">Southeast · 112.5°–157.5°</b><span data-i18n="compass.legend.se.desc">Universal wealth corner. Active for everyone, every year.</span></div></li>
+            <li><span class="dot dot-clash"></span><div><b data-i18n="compass.legend.clash.title">Clash sector (chong)</b><span data-i18n="compass.legend.clash.desc">The sign 180° opposite yours. Keep tidy, avoid heavy activation.</span></div></li>
+          </ul>
+          <p class="legend-note" data-i18n="compass.legend.note">The Luo Pan is divided into 24 mountains of 15° each. Each animal owns 30° (two mountains).</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FLYING STARS DETAIL -->
+    <section id="stars" class="panel">
+      <div class="panel-head">
+        <span class="step" data-i18n="stars.step">04</span>
+        <h2 data-i18n="stars.heading">2026 Flying Stars · Year of the Fire Horse</h2>
+        <p data-i18n-html="stars.intro">The annual stars (流年飛星) move each Lunar New Year, energising and afflicting the eight palaces of your home. 2026 is governed by Star <b>3 Jade</b> at center. The grid below maps every star to its compass palace — boost the wealth stars, cure the misfortune ones.</p>
+      </div>
+
+      <div class="stars-wrap">
+        <div id="flying-grid" class="flying-grid" aria-label="Lo Shu grid of 2026 annual stars"></div>
+        <div class="stars-legend">
+          <h3 data-i18n="stars.legend.title">Reading the stars</h3>
+          <ul class="star-list" id="star-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLACEMENTS -->
+    <section id="placements" class="panel">
+      <div class="panel-head">
+        <span class="step" data-i18n="placements.step">05</span>
+        <h2 data-i18n="placements.heading">Activating the sectors</h2>
+        <p data-i18n="placements.intro">Three classic enhancers, placed with intent. Each card includes the heading range and the cure's correct orientation.</p>
+      </div>
+
+      <div class="cards">
+        <article class="card card-frog">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.4">
+              <ellipse cx="32" cy="40" rx="22" ry="16"/>
+              <circle cx="22" cy="26" r="6"/><circle cx="42" cy="26" r="6"/>
+              <circle cx="22" cy="26" r="2" fill="currentColor"/><circle cx="42" cy="26" r="2" fill="currentColor"/>
+              <circle cx="32" cy="44" r="4"/>
+              <path d="M14 50 Q20 56 26 52 M38 52 Q44 56 50 50"/>
+            </svg>
+          </div>
+          <h3 data-i18n="placements.frog.title">Three-Legged Money Frog</h3>
+          <p class="card-tag" data-i18n="placements.frog.tag">金蟾 · Chan Chu</p>
+          <ul data-i18n-list="placements.frog.list"></ul>
+        </article>
+
+        <article class="card card-ship">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M8 44 L56 44 L50 54 L14 54 Z"/>
+              <path d="M32 12 L32 44"/>
+              <path d="M32 16 L48 32 L32 32 Z" fill="currentColor" fill-opacity=".15"/>
+              <path d="M32 20 L18 34 L32 34 Z" fill="currentColor" fill-opacity=".1"/>
+              <path d="M6 50 Q12 46 18 50 T30 50 T42 50 T54 50 T62 50"/>
+            </svg>
+          </div>
+          <h3 data-i18n="placements.ship.title">Wealth Ship</h3>
+          <p class="card-tag" data-i18n="placements.ship.tag">招財船 · sailing inward</p>
+          <ul data-i18n-list="placements.ship.list"></ul>
+        </article>
+
+        <article class="card card-dog">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M14 30 L14 18 L22 24 L34 24 L46 18 L50 32 L50 46 L40 50 L24 50 L14 46 Z"/>
+              <circle cx="26" cy="34" r="1.5" fill="currentColor"/>
+              <circle cx="40" cy="34" r="1.5" fill="currentColor"/>
+              <path d="M30 42 Q33 44 36 42"/>
+              <path d="M50 38 Q56 40 58 46"/>
+            </svg>
+          </div>
+          <h3 data-i18n="placements.dog.title">Dog Figurine</h3>
+          <p class="card-tag" data-i18n="placements.dog.tag">本命戌 · the self star</p>
+          <ul data-i18n-list="placements.dog.list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- TIPS -->
+    <section class="panel tips-panel">
+      <div class="panel-head">
+        <span class="step" data-i18n="tips.step">06</span>
+        <h2 data-i18n="tips.heading">Reading the compass correctly</h2>
+      </div>
+      <ol class="tips" data-i18n-list="tips.list"></ol>
+    </section>
+
+  </main>
+
+  <!-- Printable cheat sheet (hidden on screen, visible only in print). Populated by JS at click-time. -->
+  <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
+
+  <footer class="site-footer">
+    <p data-i18n="footer.disclaimer">Built as a guided Luo Pan. Feng Shui is an interpretive practice — use this tool as a structured starting point, not a guarantee.</p>
+    <p class="copy" data-i18n="footer.copy">© Wealth Compass · 旺財羅盤</p>
+  </footer>
+
+  <script src="./i18n.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>
