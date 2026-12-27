@@ -55,11 +55,11 @@
       <form id="zodiac-form" class="form" autocomplete="off" novalidate>
         <div class="field">
           <label for="birth-date" data-i18n="calc.label.date">Birth date</label>
-          <input type="date" id="birth-date" required min="1900-01-01" max="2099-12-31" />
+          <input type="date" id="birth-date" autocomplete="off" required min="1900-01-01" max="2099-12-31" />
         </div>
         <div class="field">
           <label for="birth-time"><span data-i18n="calc.label.time">Birth time</span> <span class="hint" data-i18n="calc.hint.time">(local, sharpens hour pillar)</span></label>
-          <input type="time" id="birth-time" value="12:00" />
+          <input type="time" id="birth-time" value="12:00" autocomplete="off" />
         </div>
         <div class="field">
           <label><span data-i18n="calc.label.gender">Gender</span> <span class="hint" data-i18n="calc.hint.gender">(needed for Kua)</span></label>
@@ -72,13 +72,14 @@
           <label for="target-year"><span data-i18n="calc.label.year">Forecast year</span> <span class="hint" data-i18n="calc.hint.year">(annual stars &amp; Tai Sui)</span></label>
           <select id="target-year" aria-label="Forecast year"></select>
           <div id="custom-year-wrap" class="custom-year-wrap hidden">
-            <input type="number" id="target-year-custom" min="1900" max="2199" step="1" inputmode="numeric" />
+            <input type="number" id="target-year-custom" autocomplete="off" min="1900" max="2199" step="1" inputmode="numeric" />
           </div>
         </div>
         <div class="field field-actions">
           <button type="submit" class="btn primary" data-i18n="calc.btn.submit">Reveal my sign</button>
           <button type="button" id="example-btn" class="btn ghost" data-i18n="calc.btn.example">Try 1982</button>
         </div>
+        <p class="privacy-note" data-i18n="calc.privacy">Privacy: nothing you enter is saved. Your details live only in this open page — reloading or closing it, or pressing “Clear my data”, wipes everything.</p>
       </form>
 
       <div id="zodiac-result" class="result hidden" aria-live="polite"></div>

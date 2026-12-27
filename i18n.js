@@ -50,6 +50,7 @@ const I18N = {
     "calc.year.customPlaceholder": "Enter year (1900–2199)",
     "calc.btn.submit": "Reveal my sign",
     "calc.btn.example": "Try 1982",
+    "calc.privacy": "Privacy: nothing you enter is saved. Your details live only in this open page — reloading or closing it, or pressing “Clear my data”, wipes everything.",
     "calc.alert.noDate": "Please enter your birth date.",
     "calc.alert.outOfRange": "Birth year is outside the supported range (1900–2099).",
 
@@ -186,6 +187,12 @@ const I18N = {
       "Pair with a small <b>quartz cluster</b> or a {ally1} or {ally2} pendant to seal your {trine} triangle of affinity.",
       "Refresh annually before Lunar New Year with a wipe of pomelo leaf water."
     ],
+    // Year-aware placement bullets (depend on the selected forecast year; figurine also on the user's sign)
+    "placements.frog.year.tpl": "<b>{year} boost:</b> this year the 8 White wealth star visits the <b>{star8Dir}</b> and the 9 Purple prosperity star the <b>{star9Dir}</b> — a second frog or a citrine cluster there amplifies the year’s wealth luck.",
+    "placements.ship.year.tpl": "<b>{year} caution:</b> don’t dock the ship in the <b>{star5Dir}</b> (5 Yellow), and don’t point its bow toward the Three Killings in the <b>{sanShaDir}</b>.",
+    "placements.figurine.year.cure": "<b>{year} Tai Sui · {standingLabel}:</b> set a Tai Sui amulet beside your {animal} figurine and keep the <b>{taiSuiDir}</b> (Tai Sui sector) quiet — no digging or renovation there.",
+    "placements.figurine.year.boost": "<b>{year} Tai Sui · {standingLabel}:</b> a supportive year — add a small {yearAnimal} charm beside your {animal} figurine to borrow the year’s energy.",
+    "placements.figurine.year.steady": "<b>{year} Tai Sui · {standingLabel}:</b> a steady year — keep the <b>{taiSuiDir}</b> (Tai Sui sector) calm and refresh your {animal} figurine before Lunar New Year.",
 
     // ---- Tips panel ----
     "tips.step": "06",
@@ -448,6 +455,7 @@ const I18N = {
     "calc.year.customPlaceholder": "輸入年份（1900–2199）",
     "calc.btn.submit": "顯示我的生肖",
     "calc.btn.example": "示例 1982",
+    "calc.privacy": "私隱:你輸入的資料不會被儲存。資料只存在於目前開啟的頁面 — 重新載入、關閉頁面或按「清除我的資料」即會全部清除。",
     "calc.alert.noDate": "請輸入你的出生日期。",
     "calc.alert.outOfRange": "出生年份超出可支援範圍（1900–2099）。",
 
@@ -584,6 +592,12 @@ const I18N = {
       "搭配小型<b>水晶簇</b>或{ally1}、{ally2}掛飾,以鎖{trine}三合之氣。",
       "每年春節前以柚葉水擦拭,以清舊納新。"
     ],
+    // 流年擺設提示(隨所選流年變化;本命擺設亦按用戶生肖)
+    "placements.frog.year.tpl": "<b>{year} 年加持:</b>今年八白財星飛臨<b>{star8Dir}</b>、九紫喜慶星飛臨<b>{star9Dir}</b> — 於該處加放金蟾或黃水晶簇,可催旺當年財運。",
+    "placements.ship.year.tpl": "<b>{year} 年注意:</b>招財船勿停泊於<b>{star5Dir}</b>(五黃煞),船頭亦勿指向<b>{sanShaDir}</b>三煞方。",
+    "placements.figurine.year.cure": "<b>{year} 年太歲 · {standingLabel}:</b>宜於本命{animal}擺設旁供奉太歲符,並保持<b>{taiSuiDir}</b>(太歲方)安靜,忌動土裝修。",
+    "placements.figurine.year.boost": "<b>{year} 年太歲 · {standingLabel}:</b>貴人之年 — 可於本命{animal}擺設旁加放小型{yearAnimal}飾物,借流年之氣。",
+    "placements.figurine.year.steady": "<b>{year} 年太歲 · {standingLabel}:</b>平穩之年 — 保持<b>{taiSuiDir}</b>(太歲方)安靜,並於春節前擦拭本命{animal}擺設。",
 
     // ---- Tips panel ----
     "tips.step": "06",

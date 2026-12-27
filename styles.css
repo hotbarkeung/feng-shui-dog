@@ -307,6 +307,13 @@ html[data-lang="zh"] .facing-label {
   }
 }
 
+.privacy-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-mute);
+}
+
 /* Gender radio group */
 .gender-group { display: flex; gap: 8px; }
 .gender-opt {

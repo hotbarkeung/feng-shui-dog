@@ -1045,6 +1045,7 @@ function setTargetYear(year, opts) {
   if (currentInfo) {
     renderResult(currentInfo);
   }
+  renderPlacements(); // year-aware bullets follow the presiding year
   const sigil = document.getElementById("center-sigil");
   if (sigil && !currentInfo) {
     sigil.textContent = getYearInfo(selectedYear).branchCn;
@@ -1453,40 +1454,61 @@ function renderPlacements() {
   const figGlyph = document.getElementById("figurine-glyph");
   if (figGlyph) figGlyph.textContent = currentInfo?.animal?.cn || "肖";
 
+  const toItems = (arr, vars) => arr.map(li => `<li>${vars ? interpolate(li, vars) : li}</li>`).join("");
+  const asArr = (v) => (Array.isArray(v) ? v : []);
+  // Year-specific values (presiding year = selected forecast year).
+  const yv = yearPlacementVars(selectedYear);
+  const tipsList = document.querySelector('[data-i18n-list="tips.list"]');
+
   if (!currentInfo) {
-    // No submission yet — leave the generic (any-zodiac) defaults exactly as i18n set them.
+    // No user data — generic (any-zodiac) cards, plus bullets for the selected year.
+    frogList.innerHTML = toItems(asArr(t("placements.frog.list")).concat(t("placements.frog.year.tpl")), yv);
+    shipList.innerHTML = toItems(asArr(t("placements.ship.list")).concat(t("placements.ship.year.tpl")), yv);
+    if (figTitle) figTitle.textContent = t("placements.dog.title");
+    if (figTag)   figTag.textContent   = t("placements.dog.tag");
+    figList.innerHTML = toItems(asArr(t("placements.dog.list")));
+    if (tipsList) tipsList.innerHTML = toItems(asArr(t("tips.list")));
     return;
   }
 
-  const vars = placementVars(currentInfo);
+  const standing = computeAnnualStanding(currentInfo.animal.en, selectedYear);
+  const vars = Object.assign({}, yv, placementVars(currentInfo), { standingLabel: standing.label });
+  const figYearKey = ["ally", "liu"].includes(standing.type) ? "boost"
+                   : standing.type === "neutral" ? "steady"
+                   : "cure"; // benming, clash, xing, hai, po
 
-  // Card 1 — frog (universal title/tag, replace 2nd bullet)
-  const frogItems = t("placements.frog.list.personal");
-  if (Array.isArray(frogItems)) {
-    frogList.innerHTML = frogItems.map(li => `<li>${interpolate(li, vars)}</li>`).join("");
-  }
+  // Card 1 — frog (personal sector + this year's wealth stars)
+  frogList.innerHTML = toItems(asArr(t("placements.frog.list.personal")).concat(t("placements.frog.year.tpl")), vars);
 
-  // Card 2 — ship (universal title/tag, replace 2nd bullet)
-  const shipItems = t("placements.ship.list.personal");
-  if (Array.isArray(shipItems)) {
-    shipList.innerHTML = shipItems.map(li => `<li>${interpolate(li, vars)}</li>`).join("");
-  }
+  // Card 2 — ship (personal ally sector + this year's afflictions to avoid)
+  shipList.innerHTML = toItems(asArr(t("placements.ship.list.personal")).concat(t("placements.ship.year.tpl")), vars);
 
-  // Card 3 — figurine (rename + retag + repopulate)
+  // Card 3 — figurine (rename + retag + repopulate, plus Tai Sui standing for the year)
   if (figTitle) figTitle.textContent = interpolate(t("placements.figurine.title"), vars);
   if (figTag)   figTag.textContent   = interpolate(t("placements.figurine.tag"), vars);
-  const figItems = t("placements.figurine.list.personal");
-  if (Array.isArray(figItems)) {
-    figList.innerHTML = figItems.map(li => `<li>${interpolate(li, vars)}</li>`).join("");
-  }
+  figList.innerHTML = toItems(asArr(t("placements.figurine.list.personal")).concat(t(`placements.figurine.year.${figYearKey}`)), vars);
 
   // Tips — swap the generic clash-zone tip (last item) for the user's own clash sector.
-  const tipsList = document.querySelector('[data-i18n-list="tips.list"]');
-  const tipsItems = t("tips.list");
-  if (tipsList && Array.isArray(tipsItems) && tipsItems.length && vars.clash) {
+  const tipsItems = asArr(t("tips.list"));
+  if (tipsList && tipsItems.length && vars.clash) {
     const items = tipsItems.slice(0, -1).concat(interpolate(t("tips.clash.personal"), vars));
-    tipsList.innerHTML = items.map(li => `<li>${li}</li>`).join("");
+    tipsList.innerHTML = toItems(items);
   }
+}
+
+// Values for the selected (presiding) year used by the placement cards.
+function yearPlacementVars(year) {
+  const y = getYearInfo(year);
+  const pl = (p) => (p === "C" ? t("stars.cell.center") : t(`dir.${p}`));
+  return {
+    year,
+    yearAnimal: t(`animal.${y.animal.en}`),
+    star8Dir:   pl(findStarPalace(y.flyingStars, 8)),
+    star9Dir:   pl(findStarPalace(y.flyingStars, 9)),
+    star5Dir:   pl(findStarPalace(y.flyingStars, 5)),
+    sanShaDir:  t(`dir.${y.sanShaDir}`),
+    taiSuiDir:  t(`dir.${y.taiSuiPalace}`)
+  };
 }
 
 /* ------------------------------------------------------------
@@ -1730,12 +1752,9 @@ function generatePDF() {
   // Set a useful document title (becomes default filename in print-to-PDF).
   const prevTitle = document.title;
   const isZh = (typeof getLang === "function" && getLang() === "zh");
-  const animalSlug = currentInfo
-    ? (isZh
-        ? `${t(`animal.${currentInfo.animal.en}`)}-${currentInfo.effYear}`
-        : `${currentInfo.animal.en.toLowerCase()}-${currentInfo.effYear}`)
-    : (isZh ? "速查單" : "cheat-sheet");
-  document.title = `${isZh ? "旺財羅盤" : "Wealth Compass"} · ${selectedYear} · ${animalSlug}`;
+  // Privacy: never put birth data or the user's sign in the title — browsers
+  // record page titles in history.
+  document.title = `${isZh ? "旺財羅盤" : "Wealth Compass"} · ${selectedYear} · ${isZh ? "速查單" : "cheat-sheet"}`;
   // Print on next tick so layout settles.
   setTimeout(() => {
     window.print();
@@ -1800,6 +1819,8 @@ function resetFormFieldsOnly() {
   if (maleRadio) maleRadio.checked = true;
   // Keep forecast year synced instead of letting form.reset() revert it to option 0.
   populateYearSelect();
+  const customWrap = document.getElementById("custom-year-wrap");
+  if (customWrap && selectedYear === defaultTargetYear()) customWrap.classList.add("hidden");
 }
 
 function setClearButtonVisible(visible) {
@@ -1880,6 +1901,8 @@ function clearAllUserData(opts) {
 
   // 10. Hide the Clear button itself
   setClearButtonVisible(false);
+
+  if (opts && opts.quiet) return true;
 
   // 11. Scroll back to the form so the next user starts at the top of the flow
   const calc = document.getElementById("calculator");
@@ -1998,11 +2021,24 @@ function init() {
   // initial page load so a succeeding user never sees the previous person's
   // birth date/time/gender carried over by the browser. This runs even on
   // hard reload, back-forward cache restores (pageshow), and language toggles.
+  // PRIVACY: user data lives only in memory (currentInfo + the DOM). Nothing is
+  // written to localStorage/sessionStorage/cookies/URL, so a reload always
+  // starts empty. The only stored value is the UI language ("wc-lang").
   resetFormFieldsOnly();
+  // Some browsers restore form values after scripts run — blank them again on load.
+  window.addEventListener("load", () => { if (!currentInfo) resetFormFieldsOnly(); });
   window.addEventListener("pageshow", (e) => {
-    // bfcache restore (e.persisted === true) is the case where browsers
-    // re-display the page without re-running scripts — we still want a clean form.
-    if (e.persisted) resetFormFieldsOnly();
+    // bfcache restore (e.persisted === true) re-displays the page exactly as it
+    // was, results included, without re-running scripts — wipe everything.
+    if (e.persisted) {
+      clearAllUserData({ confirm: false, quiet: true });
+      resetFormFieldsOnly();
+    }
+  });
+  // Wipe in-memory data when the page is hidden for navigation/close, so a
+  // back/forward restore can never reveal the previous person's results.
+  window.addEventListener("pagehide", () => {
+    if (currentInfo) clearAllUserData({ confirm: false, quiet: true });
   });
 
   document.getElementById("example-btn").addEventListener("click", () => {
@@ -2022,6 +2058,7 @@ function init() {
     });
   }
 
+  renderPlacements();
   renderOverlays();
 }
 
