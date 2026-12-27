@@ -79,22 +79,80 @@ const ZODIAC_KIN = {
   Pig:     { trine: "Wood",   allies: ["Rabbit", "Goat"],    clash: "Snake"   }
 };
 
-// Year-of-the-Dog (2026) standing for each sign.
-// Compatible: Dog itself + Wood/Fire trine allies. Clash: Dragon. Harm/Punishment: Goat (砸).
-const DOG_YEAR_STANDING = {
-  Dog:     { tone: "primary", label: "Ben Ming Nian (your year)", note: "This is your zodiac year — wear red, place a Tai Sui plaque facing NW, and double-down on the NW wealth corner." },
-  Tiger:   { tone: "ally",    label: "Trine ally with Tai Sui",    note: "Tiger · Horse · Dog form the Fire triangle. 2026 is a strong wealth year for you — activate your NE corner and the NW Dog corner together." },
-  Horse:   { tone: "ally",    label: "Trine ally with Tai Sui",    note: "Tiger · Horse · Dog form the Fire triangle. 2026 favours fame, recognition, and partnership wealth — activate your South corner." },
-  Rabbit:  { tone: "liu",     label: "Liu He (six harmony) with Dog", note: "Rabbit and Dog form a six-harmony pair this year — a quiet, supportive year. Activate your East corner for steady gains." },
-  Dragon:  { tone: "clash",   label: "Sui Po · Direct clash with Tai Sui", note: "Dragon directly clashes the Dog year. Expect movement and pressure — keep the SE corner tidy, carry a Tiger or Rooster amulet, avoid heavy renovations in the NW of your home." },
-  Goat:    { tone: "harm",    label: "Po (break/punishment) with Dog", note: "Goat-Dog forms a Three Punishment with Ox. Watch interpersonal conflict — place a Pi Xiu in your SW, refresh enhancers monthly." },
-  Ox:      { tone: "harm",    label: "Three Punishment (with Goat & Dog)", note: "Part of the Ox-Goat-Dog three-punishment triangle in 2026. Stay low-key on big commitments; keep your NNE corner clean and uncluttered." },
-  Rat:     { tone: "neutral", label: "Neutral with the Dog year",   note: "No special Tai Sui interaction. Lean on your North fixed direction and the universal SE wealth corner." },
-  Snake:   { tone: "neutral", label: "Neutral with the Dog year",   note: "No special Tai Sui interaction. Activate your SSE corner and pair with the SE universal wealth area." },
-  Monkey:  { tone: "neutral", label: "Neutral with the Dog year",   note: "No special Tai Sui interaction. Your Water-trine allies (Rat, Dragon) are mixed in 2026 — lean on the universal SE corner." },
-  Rooster: { tone: "neutral", label: "Neutral with the Dog year",   note: "No special Tai Sui interaction. Activate your West corner; Star 9 sits there in 2026, supporting future-wealth." },
-  Pig:     { tone: "ally-soft", label: "Adjacent to Tai Sui",       note: "Pig sits next to Dog on the wheel — expect minor turbulence followed by smooth fortune. Activate your NNW corner." }
+// Dynamic Lunar New Year cache for years outside the authoritative 1900–2050 table.
+// Uses the browser's built-in ICU Chinese calendar (Asia/Shanghai timezone) on the fly
+// so any year from 1900–2199 resolves instantaneously with zero extra disk usage.
+const LNY_DYNAMIC_CACHE = new Map();
+const LNY_INTL_FMT = (typeof Intl !== "undefined" && Intl.DateTimeFormat)
+  ? (() => {
+      try {
+        return new Intl.DateTimeFormat("en-u-ca-chinese", {
+          month: "numeric",
+          day: "numeric",
+          timeZone: "Asia/Shanghai"
+        });
+      } catch (_) {
+        return null;
+      }
+    })()
+  : null;
+
+function getLunarNewYear(year) {
+  if (LUNAR_NEW_YEAR[year]) return LUNAR_NEW_YEAR[year];
+  if (LNY_DYNAMIC_CACHE.has(year)) return LNY_DYNAMIC_CACHE.get(year);
+  if (!LNY_INTL_FMT) return null;
+  try {
+    // Lunar New Year always falls between Jan 20 and Feb 21 (UTC+8).
+    for (let d = 20; d <= 52; d++) {
+      const dt = new Date(Date.UTC(year, 0, d, 4, 0, 0)); // 12:00 Asia/Shanghai
+      const parts = LNY_INTL_FMT.formatToParts(dt);
+      const m = parts.find(p => p.type === "month")?.value;
+      const day = parts.find(p => p.type === "day")?.value;
+      if (m === "1" && day === "1") {
+        const iso = dt.toISOString().slice(0, 10);
+        LNY_DYNAMIC_CACHE.set(year, iso);
+        return iso;
+      }
+    }
+  } catch (_) {
+    // ignore Intl fallback errors
+  }
+  LNY_DYNAMIC_CACHE.set(year, null);
+  return null;
+}
+
+// 8-palace compass mapping for each zodiac sign.
+const ANIMAL_PALACE = {
+  Rat: "N", Ox: "NE", Tiger: "NE", Rabbit: "E",
+  Dragon: "SE", Snake: "SE", Horse: "S", Goat: "SW",
+  Monkey: "SW", Rooster: "W", Dog: "NW", Pig: "NW"
 };
+
+// Classical Earthly Branch relations for any Tai Sui year.
+const LIU_HE = {
+  Rat: "Ox", Ox: "Rat", Tiger: "Pig", Pig: "Tiger",
+  Rabbit: "Dog", Dog: "Rabbit", Dragon: "Rooster", Rooster: "Dragon",
+  Snake: "Monkey", Monkey: "Snake", Horse: "Goat", Goat: "Horse"
+};
+const LIU_HAI = {
+  Rat: "Goat", Goat: "Rat", Ox: "Horse", Horse: "Ox",
+  Tiger: "Snake", Snake: "Tiger", Rabbit: "Dragon", Dragon: "Rabbit",
+  Monkey: "Pig", Pig: "Monkey", Rooster: "Dog", Dog: "Rooster"
+};
+const LIU_PO = {
+  Rat: "Rooster", Rooster: "Rat", Ox: "Dragon", Dragon: "Ox",
+  Tiger: "Pig", Pig: "Tiger", Rabbit: "Horse", Horse: "Rabbit",
+  Snake: "Monkey", Monkey: "Snake", Goat: "Dog", Dog: "Goat"
+};
+const XING_GROUPS = [
+  ["Rat", "Rabbit"],
+  ["Tiger", "Snake", "Monkey"],
+  ["Ox", "Goat", "Dog"]
+];
+function isXing(a, b) {
+  if (a === b) return false; // self-punishment handled under Ben Ming Nian
+  return XING_GROUPS.some(grp => grp.includes(a) && grp.includes(b));
+}
 
 function getKin(animalEn) {
   return ZODIAC_KIN[animalEn] || { trine: "—", allies: [], clash: "—" };
@@ -102,17 +160,25 @@ function getKin(animalEn) {
 function findAnimal(en) {
   return ZODIAC.find(z => z.en === en);
 }
+function animalRangeStr(deg) {
+  const norm = (d) => ((d % 360) + 360) % 360;
+  return deg === 0 ? "345°–015°" : `${norm(deg - 15)}°–${norm(deg + 15)}°`;
+}
 
-// Heavenly Stem element by year mod 10 → element/yin-yang
-// Stems: 0 Jia (Yang Wood), 1 Yi (Yin Wood), 2 Bing (Yang Fire), 3 Ding (Yin Fire),
-//        4 Wu (Yang Earth), 5 Ji (Yin Earth), 6 Geng (Yang Metal), 7 Xin (Yin Metal),
-//        8 Ren (Yang Water), 9 Gui (Yin Water).
-// Cycle anchor: year 4 AD = stem 0.
-const STEMS = [
-  ["Yang","Wood"], ["Yin","Wood"], ["Yang","Fire"], ["Yin","Fire"],
-  ["Yang","Earth"],["Yin","Earth"],["Yang","Metal"],["Yin","Metal"],
-  ["Yang","Water"],["Yin","Water"]
+// Heavenly Stem metadata by (year - 4) mod 10.
+const STEMS_FULL = [
+  { cn: "甲", pinyin: "Jia",  yinyang: "Yang", element: "Wood"  },
+  { cn: "乙", pinyin: "Yi",   yinyang: "Yin",  element: "Wood"  },
+  { cn: "丙", pinyin: "Bing", yinyang: "Yang", element: "Fire"  },
+  { cn: "丁", pinyin: "Ding", yinyang: "Yin",  element: "Fire"  },
+  { cn: "戊", pinyin: "Wu",   yinyang: "Yang", element: "Earth" },
+  { cn: "己", pinyin: "Ji",   yinyang: "Yin",  element: "Earth" },
+  { cn: "庚", pinyin: "Geng", yinyang: "Yang", element: "Metal" },
+  { cn: "辛", pinyin: "Xin",  yinyang: "Yin",  element: "Metal" },
+  { cn: "壬", pinyin: "Ren",  yinyang: "Yang", element: "Water" },
+  { cn: "癸", pinyin: "Gui",  yinyang: "Yin",  element: "Water" }
 ];
+const STEMS = STEMS_FULL.map(s => [s.yinyang, s.element]);
 
 // 12 Earthly Branch hour mapping: each "Chinese hour" is 2 modern hours.
 // Zi 23:00–00:59 (Rat), Chou 01:00–02:59 (Ox), …
@@ -135,7 +201,8 @@ function zodiacFromDate(dateStr, timeStr) {
   // dateStr "YYYY-MM-DD", timeStr "HH:MM" (local)
   const [y, m, d] = dateStr.split("-").map(Number);
   const [hh, mm] = (timeStr || "12:00").split(":").map(Number);
-  const lny = LUNAR_NEW_YEAR[y];
+  if (!Number.isInteger(y) || y < 1900 || y > 2099) return null;
+  const lny = getLunarNewYear(y);
   if (!lny) return null;
 
   // Determine effective Chinese year — if before LNY, fall back to previous year.
@@ -260,28 +327,174 @@ function kuaDirectionDeg(dir) {
 }
 
 /* ------------------------------------------------------------
-   1c. ANNUAL FLYING STARS (流年飛星) for 2026
-   Year 2026 (Bing Wu 丙午 · Fire Horse) is governed by Star 3.
-   The Lo Shu grid for the year is centered on 3, with stars
-   moving in the Yang sequence.
-   Standard 2026 layout (palace direction → star):
+   1c. ANNUAL FLYING STARS (流年飛星), PERIOD, SAN SHA & TAI SUI
+   Computed purely mathematically for any year (O(1), zero disk overhead):
+   - Center star rotates backward every year (2024→3, 2025→2, 2026→1, 2027→9…).
+   - Flies forward through the Lo Shu sequence from center:
+     C(+0) → NW(+1) → W(+2) → NE(+3) → S(+4) → N(+5) → SW(+6) → E(+7) → SE(+8).
+   - Xuan Kong 20-year Period: 2024–2043 = Period 9, 2044–2063 = Period 1.
    ------------------------------------------------------------ */
-const FLYING_STARS_2026 = {
-  // direction key  : { num, name (cn), name (en), tone (good|bad|warn) }
-  NW: { n:8, cn:"八白左輔", en:"White (Wealth)", tone:"good" },
-  W:  { n:9, cn:"九紫右弼", en:"Purple (Future Wealth)", tone:"good" },
-  NE: { n:1, cn:"一白貞狼", en:"White (Career)", tone:"good" },
-  N:  { n:6, cn:"六白武曲", en:"White (Heaven)", tone:"warn" },
-  C:  { n:3, cn:"三碧禄存", en:"Jade (Quarrel)", tone:"warn" },
-  S:  { n:5, cn:"五黃廉貞", en:"Yellow (Misfortune)", tone:"bad" },
-  E:  { n:4, cn:"四綠文曲", en:"Green (Romance)", tone:"warn" },
-  SE: { n:2, cn:"二黑巨門", en:"Black (Illness)", tone:"bad" },
-  SW: { n:7, cn:"七赤破軍", en:"Red (Robbery)", tone:"bad" }
+const STAR_CATALOG = {
+  1: { n: 1, cn: "一白貪狼", tone: "good" },
+  2: { n: 2, cn: "二黑巨門", tone: "bad"  },
+  3: { n: 3, cn: "三碧祿存", tone: "warn" },
+  4: { n: 4, cn: "四綠文曲", tone: "warn" },
+  5: { n: 5, cn: "五黃廉貞", tone: "bad"  },
+  6: { n: 6, cn: "六白武曲", tone: "warn" },
+  7: { n: 7, cn: "七赤破軍", tone: "bad"  },
+  8: { n: 8, cn: "八白左輔", tone: "good" },
+  9: { n: 9, cn: "九紫右弼", tone: "good" }
 };
 
-// 3x3 grid layout for Lo Shu visual (top row = S, middle = center, bottom = N
-// in classical Chinese orientation — BUT modern feng shui usually shows N on
-// top to match Western maps). We’ll show N on top to align with the compass.
+const PALACE_OFFSET = { C: 0, NW: 1, W: 2, NE: 3, S: 4, N: 5, SW: 6, E: 7, SE: 8 };
+
+const PERIOD_CN = {
+  1: "一運", 2: "二運", 3: "三運", 4: "四運", 5: "五運",
+  6: "六運", 7: "七運", 8: "八運", 9: "九運"
+};
+
+function getAnnualCenterStar(year) {
+  const r = ((11 - (year % 9)) % 9 + 9) % 9;
+  return r === 0 ? 9 : r;
+}
+
+function getAnnualFlyingStars(year) {
+  const center = getAnnualCenterStar(year);
+  const out = {};
+  for (const [palace, offset] of Object.entries(PALACE_OFFSET)) {
+    const n = ((center - 1 + offset) % 9) + 1;
+    out[palace] = STAR_CATALOG[n];
+  }
+  return out;
+}
+
+function findStarPalace(starsMap, starNum) {
+  for (const [palace, star] of Object.entries(starsMap)) {
+    if (star && star.n === starNum) return palace;
+  }
+  return "C";
+}
+
+function getXuanKongPeriod(year) {
+  return ((Math.floor((year - 1864) / 20) % 9) + 9) % 9 + 1;
+}
+
+function getSanShaDir(trine) {
+  return { Fire: "N", Water: "S", Wood: "W", Metal: "E" }[trine] || "N";
+}
+
+function getYearInfo(year) {
+  const branchIndex = ((year - 4) % 12 + 12) % 12;
+  const stemIndex   = ((year - 4) % 10 + 10) % 10;
+  const animal = ZODIAC[branchIndex];
+  const stem = STEMS_FULL[stemIndex];
+  const [branchPinyin, branchCn] = animal.branch.trim().split(/\s+/);
+  const flyingStars = getAnnualFlyingStars(year);
+  const centerStar = flyingStars.C;
+  const period = getXuanKongPeriod(year);
+  const kin = getKin(animal.en);
+  const sanShaDir = getSanShaDir(kin.trine);
+  const taiSuiPalace = ANIMAL_PALACE[animal.en] || "N";
+  return {
+    year,
+    branchIndex,
+    stemIndex,
+    animal,
+    stem,
+    branchCn,
+    branchPinyin,
+    ganzhi: `${stem.cn}${branchCn}`,
+    ganzhiPinyin: `${stem.pinyin} ${branchPinyin}`,
+    lny: getLunarNewYear(year),
+    centerStar,
+    flyingStars,
+    period,
+    sanShaDir,
+    taiSuiPalace
+  };
+}
+
+function computeAnnualStanding(userAnimalEn, targetYear) {
+  const yInfo = getYearInfo(targetYear);
+  const yAnimal = yInfo.animal.en;
+  const uAnimal = findAnimal(userAnimalEn);
+  const uKin = getKin(userAnimalEn);
+  const yKin = getKin(yAnimal);
+
+  let type = "neutral";
+  let tone = "neutral";
+  if (userAnimalEn === yAnimal) {
+    type = "benming";
+    tone = "primary";
+  } else if (uKin.clash === yAnimal) {
+    type = "clash";
+    tone = "clash";
+  } else if (yKin.allies.includes(userAnimalEn)) {
+    type = "ally";
+    tone = "ally";
+  } else if (LIU_HE[userAnimalEn] === yAnimal) {
+    type = "liu";
+    tone = "liu";
+  } else if (isXing(userAnimalEn, yAnimal)) {
+    type = "xing";
+    tone = "harm";
+  } else if (LIU_HAI[userAnimalEn] === yAnimal) {
+    type = "hai";
+    tone = "harm";
+  } else if (LIU_PO[userAnimalEn] === yAnimal) {
+    type = "po";
+    tone = "harm";
+  }
+
+  const thirdAllyEn = yKin.allies.find(en => en !== userAnimalEn) || yKin.allies[0] || "";
+  const star9Palace = findStarPalace(yInfo.flyingStars, 9);
+  const star8Palace = findStarPalace(yInfo.flyingStars, 8);
+  const userPalace = ANIMAL_PALACE[userAnimalEn] || "N";
+  const userStar = yInfo.flyingStars[userPalace];
+
+  const palaceLabel = (p) => (p === "C" ? t("stars.cell.center") : t(`dir.${p}`));
+  const vars = {
+    year: targetYear,
+    userAnimal: t(`animal.${userAnimalEn}`),
+    yearAnimal: t(`animal.${yAnimal}`),
+    userFixed: uAnimal ? t(`dir.${uAnimal.fixed}`) : "",
+    yearFixed: t(`dir.${yInfo.animal.fixed}`),
+    userWealthDir: uAnimal ? t(`dir.${uAnimal.wealthDir}`) : "",
+    ally1: uKin.allies[0] ? t(`animal.${uKin.allies[0]}`) : "",
+    ally2: uKin.allies[1] ? t(`animal.${uKin.allies[1]}`) : "",
+    thirdAlly: thirdAllyEn ? t(`animal.${thirdAllyEn}`) : "",
+    yearTrine: t(`elem.${yKin.trine}`),
+    liuHeOfYear: LIU_HE[yAnimal] ? t(`animal.${LIU_HE[yAnimal]}`) : "",
+    userLiuHe: LIU_HE[userAnimalEn] ? t(`animal.${LIU_HE[userAnimalEn]}`) : "",
+    star9Dir: palaceLabel(star9Palace),
+    star8Dir: palaceLabel(star8Palace),
+    starNum: userStar.n,
+    starName: t(`stars.name.${userStar.n}`),
+    starCn: userStar.cn,
+    palace: palaceLabel(userPalace)
+  };
+
+  const label = t(`standing.${type}.label`, vars);
+  const note = t(`standing.${type}.note`, vars);
+  const starNote = t(`standing.starNote.${userStar.tone}`, vars);
+  return { type, tone, label, note, starNote, yearInfo: yInfo };
+}
+
+// Target forecast year bounds & smart default (upcoming Lunar New Year when in Nov–Dec).
+const MIN_FORECAST_YEAR = 1900;
+const MAX_FORECAST_YEAR = 2199;
+const FORECAST_SPAN = 20;
+
+function defaultTargetYear() {
+  const now = new Date();
+  const y = now.getFullYear();
+  // From November onward, default to next year so users prepare for the upcoming LNY.
+  return now.getMonth() >= 10 ? y + 1 : y;
+}
+
+let selectedYear = defaultTargetYear();
+
+// 3x3 grid layout for Lo Shu visual (modern orientation with N on top to match the compass).
 const FS_GRID_LAYOUT = [
   ["NW", "N", "NE"],
   ["W",  "C", "E" ],
@@ -339,13 +552,10 @@ const SECTORS_24M = [
   { key:"pig",     en:"Pig",     cn:"亥 Hai",   center:330 }
 ];
 
-// Default Dog-year wealth arcs (used before the user submits, and as the universal layer).
-const WEALTH_ARCS_DOG_YEAR = [
-  { cls:"se",    from:112.5, to:157.5, label:"Wealth SE" },
-  { cls:"tiger", from:37.5,  to:67.5,  label:"Tiger ally" },
-  { cls:"horse", from:157.5, to:187.5, label:"Horse ally" },
-  { cls:"dog",   from:307.5, to:337.5, label:"Dog primary" },
-  { cls:"clash", from:112.5, to:127.5, label:"Dragon clash" } // narrow
+// Default wealth arcs before the user submits: only the universal SE wealth
+// corner. Personal arcs (primary / allies / clash) follow the user's own zodiac.
+const WEALTH_ARCS_DEFAULT = [
+  { cls:"se",    from:112.5, to:157.5, label:"Wealth SE" }
 ];
 
 // Build a personalized list of wealth arcs based on the user's animal:
@@ -355,7 +565,7 @@ const WEALTH_ARCS_DOG_YEAR = [
 //   - their direct Clash sector (narrow 15° marker)
 function buildPersonalArcs(animalEn) {
   const a = findAnimal(animalEn);
-  if (!a) return WEALTH_ARCS_DOG_YEAR;
+  if (!a) return WEALTH_ARCS_DEFAULT;
   const kin = getKin(animalEn);
   const arcs = [];
   // Universal SE always first so it lays under the personal highlights
@@ -376,7 +586,7 @@ function buildPersonalArcs(animalEn) {
 function drawWealthArcs(layer, animalEn) {
   if (!layer) return;
   layer.innerHTML = "";
-  const arcs = animalEn ? buildPersonalArcs(animalEn) : WEALTH_ARCS_DOG_YEAR;
+  const arcs = animalEn ? buildPersonalArcs(animalEn) : WEALTH_ARCS_DEFAULT;
   arcs.forEach(a => {
     el("path", {
       d: arcStroke(R_SECTOR, a.from, a.to),
@@ -387,9 +597,9 @@ function drawWealthArcs(layer, animalEn) {
     }, layer);
   });
   // Recolor the zodiac ring labels so they match the current personalization.
-  // Default (no submission): highlight Dog (year), Horse + Tiger (Dog's allies), Snake (SE corner overlap).
+  // Default (no submission): only Snake (SE corner overlap) is highlighted.
   // Submitted: highlight the user's own sign (gold), their two trine allies (green),
-  //            their clash sign (vermilion), the SE-overlapping Snake (amber), and Dog (year, gold).
+  //            their clash sign (vermilion), and the SE-overlapping Snake (amber).
   recolorZodiacLabels(animalEn);
 }
 
@@ -400,28 +610,14 @@ function recolorZodiacLabels(animalEn) {
   const colorByKey = Object.create(null);
   // SE wealth corner always overlaps Snake — keep the amber highlight in both states.
   colorByKey["snake"] = "var(--c-se)";
-  if (!animalEn) {
-    // Dog-year defaults
-    colorByKey["dog"]   = "var(--c-dog)";
-    colorByKey["horse"] = "var(--c-horse)";
-    colorByKey["tiger"] = "var(--c-tiger)";
-  } else {
+  if (animalEn) {
     // Personalised: own sign in gold, allies in green, clash in vermilion.
-    // Dog stays marked as the year animal in gold (deeper), unless it IS the user's clash.
     const a = findAnimal(animalEn);
     const kin = getKin(animalEn);
     if (a) colorByKey[a.en.toLowerCase()] = "var(--c-dog)"; // own = gold
     if (kin) {
       kin.allies.forEach(allyEn => { colorByKey[allyEn.toLowerCase()] = "var(--c-tiger)"; });
-      // Year mark: keep Dog highlighted unless Dog is the user's clash (then vermilion wins)
-      if (kin.clash && kin.clash !== "Dog") {
-        colorByKey[kin.clash.toLowerCase()] = "var(--c-horse)"; // clash = vermilion
-        if (!colorByKey["dog"]) colorByKey["dog"] = "var(--c-dog)";
-      } else if (kin.clash === "Dog") {
-        colorByKey["dog"] = "var(--c-horse)"; // user clashes the Dog year
-      } else {
-        colorByKey["dog"] = "var(--c-dog)";
-      }
+      if (kin.clash) colorByKey[kin.clash.toLowerCase()] = "var(--c-horse)"; // clash = vermilion
     }
   }
   // Apply to every animal-label whose textContent matches a known sector.
@@ -518,6 +714,12 @@ function renderOverlays() {
   const showDog = document.getElementById("toggle-dog")?.checked;
 
   // Hide/show wealth arcs and rebuild them personalized for the user's animal.
+  const wealthToggleLabel = document.querySelector('[data-i18n="compass.toggle.dog"]');
+  if (wealthToggleLabel) {
+    wealthToggleLabel.textContent = currentInfo?.animal
+      ? t("compass.toggle.dog.tpl", { animal: t(`animal.${currentInfo.animal.en}`) })
+      : t("compass.toggle.dog");
+  }
   const wealth = document.getElementById("wealth-layer");
   if (wealth) {
     wealth.style.display = showDog ? "" : "none";
@@ -555,9 +757,10 @@ function renderOverlays() {
 
   // Flying-stars overlay — small numbered chips at each cardinal/sub-cardinal.
   if (showStars) {
+    const stars = getAnnualFlyingStars(selectedYear);
     const R_FS_OUT = R_OUTER - 4;
     const R_FS_IN = R_OUTER - 32;
-    Object.entries(FLYING_STARS_2026).forEach(([dir, star]) => {
+    Object.entries(stars).forEach(([dir, star]) => {
       if (dir === "C") return; // center is shown separately
       const c = DIRECTION_DEG[dir];
       const from = (c - 22.5 + 360) % 360;
@@ -633,7 +836,7 @@ function buildCompass() {
   });
 
   // Wealth-highlight arcs on top (toggleable layer). Drawn fresh each time so we can
-  // personalize per user. Uses default Dog-year arcs until a user submits.
+  // personalize per user. Shows only the universal SE corner until a user submits.
   drawWealthArcs(wealthLayer, null);
 
   // 24-Mountain dividing lines (every 15°)
@@ -648,13 +851,10 @@ function buildCompass() {
   const R_ANIMAL_LABEL = R_SECTOR + SECTOR_WIDTH/2 + 14;
   SECTORS_24M.forEach(s => {
     const p = polar(R_ANIMAL_LABEL, s.center);
-    const isWealth = ["dog","horse","tiger"].includes(s.key);
+    // Neutral initial colours; recolorZodiacLabels() personalises them below.
     const isSE = s.key === "snake"; // SE wealth area overlaps Snake
-    const fill = s.key === "dog" ? "var(--c-dog)"
-              : s.key === "horse" ? "var(--c-horse)"
-              : s.key === "tiger" ? "var(--c-tiger)"
-              : isSE ? "var(--c-se)"
-              : "var(--ink-dim)";
+    const isWealth = isSE;
+    const fill = isSE ? "var(--c-se)" : "var(--ink-dim)";
     const g = el("g", {
       transform: `translate(${p.x} ${p.y})`
     }, rotor);
@@ -679,6 +879,9 @@ function buildCompass() {
       t2.textContent = s.en;
     }
   });
+
+  // Colour the zodiac labels for the current user (own / allies / clash).
+  recolorZodiacLabels(currentInfo?.animal?.en || null);
 
   // Inner ring background
   el("circle", { cx:0, cy:0, r:R_CARDINAL + 18, class:"dial-ring-soft" }, rotor);
@@ -723,25 +926,29 @@ function buildCompass() {
   el("circle", { cx:0, cy:0, r:R_INNER + 10, class:"dial-center-ring" }, rotor);
   el("circle", { cx:0, cy:0, r:R_INNER, fill:"#0e0805", stroke:"var(--gold-deep)", "stroke-width":1 }, rotor);
 
-  // 8 Trigrams (Bagua) symbols inside the inner circle, positioned with NW for Dog highlight
+  // 8 Trigrams (Bagua) symbols inside the inner circle
   const trigrams = [
     { d:0,   sym:"☷", name:"Kun (Earth)" },        // hmm Kun is SW typically; we'll keep plain compass-only
   ];
-  // Skip Bagua to keep design clean; instead, place a small Dog mark at center.
+  // Skip Bagua to keep design clean; instead, place the user's branch mark at center.
 
   // Overlay layer (Kua + Flying Stars) — above sectors, below center sigil
   el("g", { id:"overlay-layer" }, rotor);
 
-  // Center sigil — Dog character + compass cross
+  // Center sigil — user's branch character (or the selected forecast year's branch)
   const centerG = el("g", {}, rotor);
   el("circle", { cx:0, cy:0, r:30, fill:"#1a0e04", stroke:"var(--gold)", "stroke-width":1 }, centerG);
+  const sigilChar = currentInfo
+    ? currentInfo.animal.branch.trim().split(/\s+/).pop()
+    : getYearInfo(selectedYear).branchCn;
   const dogText = el("text", {
+    id:"center-sigil",
     x:0, y:0, "text-anchor":"middle", "dominant-baseline":"middle",
     fill:"var(--gold)",
     "font-family":"\"Noto Serif SC\", serif",
     "font-size": 32, "font-weight":600
   }, centerG);
-  dogText.textContent = "戌";
+  dogText.textContent = sigilChar;
 
   // STATIC overlay (does NOT rotate): the user-facing needle pointing UP
   const stageOverlay = el("g", {}, svg);
@@ -770,17 +977,192 @@ function buildCompass() {
   facingTxt.textContent = t("compass.facing");
 }
 
+function populateYearSelect() {
+  const select = document.getElementById("target-year");
+  const customWrap = document.getElementById("custom-year-wrap");
+  const customInput = document.getElementById("target-year-custom");
+  if (!select) return;
+
+  const isZh = (typeof getLang === "function" && getLang() === "zh");
+  const base = defaultTargetYear();
+  const calYear = new Date().getFullYear();
+  const startYear = Math.max(MIN_FORECAST_YEAR, Math.min(base, calYear));
+  const endYear = Math.min(MAX_FORECAST_YEAR, base + FORECAST_SPAN);
+
+  const options = [];
+  for (let y = startYear; y <= endYear; y++) {
+    const info = getYearInfo(y);
+    const elemLocal = t(`elem.${info.stem.element}`);
+    const animalLocal = t(`animal.${info.animal.en}`);
+    let tag = "";
+    if (y === base && base !== calYear) tag = ` · ${t("calc.year.nextTag")}`;
+    else if (y === calYear) tag = ` · ${t("calc.year.currentTag")}`;
+    const label = isZh
+      ? `${y} · ${info.ganzhi}${elemLocal}${animalLocal}年${tag}`
+      : `${y} · ${elemLocal} ${animalLocal} (${info.ganzhi})${tag}`;
+    options.push(`<option value="${y}">${label}</option>`);
+  }
+  options.push(`<option value="custom">${t("calc.year.customOption")}</option>`);
+  select.innerHTML = options.join("");
+
+  if (customInput) {
+    customInput.placeholder = t("calc.year.customPlaceholder");
+  }
+
+  if (selectedYear >= startYear && selectedYear <= endYear) {
+    select.value = String(selectedYear);
+    if (customWrap) customWrap.classList.add("hidden");
+  } else {
+    select.value = "custom";
+    if (customWrap) customWrap.classList.remove("hidden");
+    if (customInput) customInput.value = String(selectedYear);
+  }
+}
+
+function setTargetYear(year, opts) {
+  const num = Number(year);
+  if (!Number.isInteger(num) || num < MIN_FORECAST_YEAR || num > MAX_FORECAST_YEAR) return;
+  selectedYear = num;
+
+  const select = document.getElementById("target-year");
+  const customWrap = document.getElementById("custom-year-wrap");
+  const customInput = document.getElementById("target-year-custom");
+
+  if (!opts || !opts.fromCustomInput) {
+    const hasOption = select && Array.from(select.options).some(o => o.value === String(selectedYear));
+    if (hasOption) {
+      select.value = String(selectedYear);
+      if (customWrap) customWrap.classList.add("hidden");
+    } else if (select) {
+      select.value = "custom";
+      if (customWrap) customWrap.classList.remove("hidden");
+      if (customInput) customInput.value = String(selectedYear);
+    }
+  }
+
+  renderYearUI();
+  renderOverlays();
+  if (currentInfo) {
+    renderResult(currentInfo);
+  }
+  renderPlacements(); // year-aware bullets follow the presiding year
+  const sigil = document.getElementById("center-sigil");
+  if (sigil && !currentInfo) {
+    sigil.textContent = getYearInfo(selectedYear).branchCn;
+  }
+}
+
+function renderYearUI() {
+  const yInfo = getYearInfo(selectedYear);
+  const isZh = (typeof getLang === "function" && getLang() === "zh");
+  const yearAnimal = t(`animal.${yInfo.animal.en}`);
+  const yearElement = t(`elem.${yInfo.stem.element}`);
+  const yearTitle = isZh
+    ? `${yInfo.ganzhi}${yearElement}${yearAnimal}年`
+    : `Year of the ${yearElement} ${yearAnimal}`;
+  const periodCn = PERIOD_CN[yInfo.period] || `第${yInfo.period}運`;
+  const centerName = t(`stars.name.${yInfo.centerStar.n}`);
+  const taiSuiDir = t(`dir.${yInfo.animal.fixed}`);
+  const sanShaDir = t(`dir.${yInfo.sanShaDir}`);
+
+  const baseVars = {
+    year: yInfo.year,
+    ganzhi: yInfo.ganzhi,
+    ganzhiPinyin: yInfo.ganzhiPinyin,
+    yearAnimal,
+    yearElement,
+    yearTitle,
+    lny: yInfo.lny || "",
+    period: yInfo.period,
+    periodCn,
+    centerNum: yInfo.centerStar.n,
+    centerName,
+    centerCn: yInfo.centerStar.cn,
+    taiSuiDir,
+    sanShaDir
+  };
+
+  // Hero dynamic copy
+  const heroEyebrow = document.getElementById("hero-eyebrow");
+  if (heroEyebrow) {
+    heroEyebrow.textContent = t(yInfo.lny ? "hero.eyebrow.tpl" : "hero.eyebrow.noLny", baseVars);
+  }
+  const heroTitleYear = document.getElementById("hero-title-year");
+  if (heroTitleYear) {
+    heroTitleYear.innerHTML = t("hero.title.yearTpl", baseVars);
+  }
+  const heroLede = document.getElementById("hero-lede");
+  if (heroLede) {
+    heroLede.innerHTML = t("hero.lede.tpl", baseVars);
+  }
+  const heroMeta = document.getElementById("hero-meta");
+  if (heroMeta) {
+    const p9 = findStarPalace(yInfo.flyingStars, 9);
+    const p8 = findStarPalace(yInfo.flyingStars, 8);
+    const p5 = findStarPalace(yInfo.flyingStars, 5);
+    const dirName = (p) => (p === "C" ? t("stars.cell.center") : t(`dir.${p}`));
+    heroMeta.innerHTML = [
+      `<span>${t("hero.meta.taisui", { ...baseVars, dir: taiSuiDir, range: animalRangeStr(yInfo.animal.deg) })}</span>`,
+      `<span>${t("hero.meta.star9", { ...baseVars, dir: dirName(p9) })}</span>`,
+      `<span>${t("hero.meta.star8", { ...baseVars, dir: dirName(p8) })}</span>`,
+      `<span>${t("hero.meta.star5", { ...baseVars, dir: dirName(p5) })}</span>`
+    ].join("");
+  }
+
+  // Compass Flying Stars toggle label
+  const starsToggleLabel = document.getElementById("toggle-stars-label");
+  if (starsToggleLabel) {
+    starsToggleLabel.textContent = t("compass.toggle.stars.tpl", baseVars);
+  }
+
+  // Step 04 Flying Stars heading & intro
+  const starsHeading = document.getElementById("stars-heading");
+  if (starsHeading) {
+    starsHeading.textContent = t("stars.heading.tpl", baseVars);
+  }
+  const starsIntro = document.getElementById("stars-intro");
+  if (starsIntro) {
+    starsIntro.innerHTML = t(yInfo.lny ? "stars.intro.tpl" : "stars.intro.noLny.tpl", baseVars);
+  }
+
+  // Year switcher bar
+  const barTitle = document.getElementById("year-bar-title");
+  if (barTitle) barTitle.textContent = t("yearbar.title", baseVars);
+  const barMeta = document.getElementById("year-bar-meta");
+  if (barMeta) barMeta.textContent = t(yInfo.lny ? "yearbar.meta" : "yearbar.meta.noLny", baseVars);
+
+  const prevBtn = document.getElementById("year-prev");
+  if (prevBtn) {
+    prevBtn.disabled = selectedYear <= MIN_FORECAST_YEAR;
+    prevBtn.setAttribute("aria-label", t("yearbar.prev.aria"));
+  }
+  const nextBtn = document.getElementById("year-next");
+  if (nextBtn) {
+    nextBtn.disabled = selectedYear >= MAX_FORECAST_YEAR;
+    nextBtn.setAttribute("aria-label", t("yearbar.next.aria"));
+  }
+
+  const upcomingBtn = document.getElementById("year-upcoming-btn");
+  const defaultY = defaultTargetYear();
+  if (upcomingBtn) {
+    upcomingBtn.textContent = t("yearbar.reset", { year: defaultY });
+    upcomingBtn.classList.toggle("hidden", selectedYear === defaultY);
+  }
+
+  buildFlyingGrid();
+}
+
 function buildFlyingGrid() {
   const grid = document.getElementById("flying-grid");
   if (!grid) return;
+  const stars = getAnnualFlyingStars(selectedYear);
   grid.innerHTML = "";
   FS_GRID_LAYOUT.forEach(row => {
     row.forEach(dir => {
-      const star = FLYING_STARS_2026[dir];
+      const star = stars[dir];
       const isCenter = dir === "C";
       const cell = document.createElement("div");
       cell.className = "fs-cell" + (isCenter ? " center" : "") + " s-" + star.tone;
-      // "dir" key is the legend marker; in zh use the localised short cardinal
       const dirLabel = isCenter ? t("stars.cell.center") : t(`dir.short.${dir}`);
       cell.innerHTML = `
         <div class="fs-num">${star.n}</div>
@@ -790,20 +1172,53 @@ function buildFlyingGrid() {
       grid.appendChild(cell);
     });
   });
-  // Build the side legend (now data-driven through i18n list keys)
   buildStarList();
 }
 
 function buildStarList() {
   const list = document.getElementById("star-list");
   if (!list) return;
-  // Render in numerical order 1..9 so reading flow is consistent
-  const order = [8, 9, 1, 4, 6, 2, 5, 7, 3];
-  const toneOf = { 8:"good", 9:"good", 1:"good", 4:"warn", 6:"warn", 2:"bad", 5:"bad", 7:"bad", 3:"warn" };
+  const yInfo = getYearInfo(selectedYear);
+  const stars = yInfo.flyingStars;
+  const order = [9, 8, 1, 4, 6, 3, 2, 5, 7];
+  const userAnimalEn = currentInfo ? currentInfo.animal.en : null;
+  const userPalace = userAnimalEn ? ANIMAL_PALACE[userAnimalEn] : null;
+  const isZh = (typeof getLang === "function" && getLang() === "zh");
+
   list.innerHTML = order.map(n => {
-    const row = t(`stars.row.${n}`);
-    const [titleHtml, descHtml] = Array.isArray(row) ? row : ["", ""];
-    return `<li><span class="star-chip s-${toneOf[n]}">${n}</span><div>${titleHtml}<span>${descHtml}</span></div></li>`;
+    const star = STAR_CATALOG[n];
+    const palace = findStarPalace(stars, n);
+    const palaceLabel = palace === "C" ? t("stars.cell.center") : t(`dir.short.${palace}`);
+    const starName = t(`stars.name.${n}`);
+    let badges = "";
+    let ctx = "";
+
+    if (userPalace && palace === userPalace) {
+      badges += `<span class="star-badge">${t("stars.tag.yourSector")}</span>`;
+      const animalLocal = t(`animal.${userAnimalEn}`);
+      if (star.tone === "good") {
+        ctx += t("stars.ctx.goodYourSector", { animal: animalLocal, year: selectedYear });
+      } else if (star.tone === "bad") {
+        ctx += t("stars.ctx.badYourSector", { animal: animalLocal, year: selectedYear });
+      }
+    }
+    if (palace === yInfo.taiSuiPalace) {
+      badges += `<span class="star-badge is-taisui">${t("stars.tag.taiSui")}</span>`;
+    }
+    if (palace === "SE") {
+      badges += `<span class="star-badge is-se">${t("stars.tag.universalSE")}</span>`;
+      if (star.tone === "bad") {
+        ctx += t("stars.ctx.badSE", { year: selectedYear });
+      } else if (star.tone === "good") {
+        ctx += t("stars.ctx.goodSE", { year: selectedYear });
+      }
+    }
+
+    const titleHtml = isZh
+      ? `<b>${starName} · ${palaceLabel}</b>${badges}`
+      : `<b>${starName} · ${palaceLabel}</b>${badges}`;
+    const descHtml = t(`stars.desc.${n}`) + ctx;
+    return `<li><span class="star-chip s-${star.tone}">${n}</span><div>${titleHtml}<span>${descHtml}</span></div></li>`;
   }).join("");
 }
 
@@ -885,10 +1300,10 @@ const KUA_TRIGRAM = {
    ------------------------------------------------------------ */
 function renderResult(info) {
   const el = document.getElementById("zodiac-result");
-  el.classList.remove("hidden", "is-dog", "is-other");
+  el.classList.remove("hidden", "is-own");
   const a = info.animal;
-  const isDog = a.en === "Dog";
-  el.classList.add(isDog ? "is-dog" : "is-other");
+  // Every sign gets the same highlighted card — the app follows the user's own zodiac.
+  el.classList.add("is-own");
 
   // Localised pieces
   const animalLocal = t(`animal.${a.en}`);
@@ -920,11 +1335,19 @@ function renderResult(info) {
     });
   }
 
-  // 2026 Dog-year standing
-  const standingTone = (DOG_YEAR_STANDING[a.en] || { tone:"neutral" }).tone;
-  const toneClass = `standing-${standingTone}`;
-  const standingLabel = t(`standing.${a.en}.label`);
-  const standingNote  = t(`standing.${a.en}.note`);
+  // Dynamic Tai Sui standing for the selected forecast year
+  const standing = computeAnnualStanding(a.en, selectedYear);
+  const yInfo = standing.yearInfo;
+  const toneClass = `standing-${standing.tone}`;
+  const standingPill = t("result.standing.pill.tpl", {
+    year: yInfo.year,
+    ganzhi: yInfo.ganzhi,
+    yearElement: t(`elem.${yInfo.stem.element}`),
+    yearAnimal: t(`animal.${yInfo.animal.en}`)
+  });
+  const standingLabel = standing.label;
+  const standingNote = standing.note;
+  const standingStarNote = standing.starNote;
 
   const lny = info.lunarNewYear;
   const lnyNote = info.crossedLNY
@@ -960,10 +1383,11 @@ function renderResult(info) {
     ${trineLine ? `<p class="res-msg">${trineLine}</p>` : ""}
     <div class="standing ${toneClass}">
       <div class="standing-head">
-        <span class="standing-pill">${t("result.standing.pill")}</span>
+        <span class="standing-pill">${standingPill}</span>
         <span class="standing-label">${standingLabel}</span>
       </div>
       <p class="standing-note">${standingNote}</p>
+      <p class="standing-note" style="margin-top:8px">${standingStarNote}</p>
     </div>
   `;
 }
@@ -971,7 +1395,7 @@ function renderResult(info) {
 /* ------------------------------------------------------------
    3b2. PERSONALIZED PLACEMENT CARDS
    Updates the three placement cards based on currentInfo. When no
-   user has submitted yet, leaves the static Dog-year defaults in place.
+   user has submitted yet, leaves the generic (any-zodiac) defaults in place.
    ------------------------------------------------------------ */
 function placementVars(info) {
   // Returns the var bag used by all personalized placement strings.
@@ -988,6 +1412,10 @@ function placementVars(info) {
   const ally1Range = ally1
     ? (ally1.deg === 0 ? "345°–015°" : `${a1Lo}°–${a1Hi}°`)
     : "—";
+  const clash = kin.clash ? findAnimal(kin.clash) : null;
+  const clashRange = clash
+    ? (clash.deg === 0 ? "345°–015°" : `${norm(clash.deg - 15)}°–${norm(clash.deg + 15)}°`)
+    : "";
   // The Chinese branch character (last whitespace-separated token of "Chen 辰")
   const branchChar = a.branch.split(/\s+/).pop();
   return {
@@ -999,7 +1427,10 @@ function placementVars(info) {
     ally1Fixed:   ally1 ? t(`dir.${ally1.fixed}`) : "—",
     ally1Range,
     ally2:        ally2 ? t(`animal.${ally2.en}`) : "—",
-    trine:        t(`elem.${kin.trine}`)
+    trine:        t(`elem.${kin.trine}`),
+    clash:        clash ? t(`animal.${clash.en}`) : "",
+    clashFixed:   clash ? t(`dir.${clash.fixed}`) : "",
+    clashRange
   };
 }
 
@@ -1019,32 +1450,65 @@ function renderPlacements() {
   const figList   = document.querySelector('[data-i18n-list="placements.dog.list"]');
   if (!frogList || !shipList || !figList) return;
 
+  // Figurine card icon shows the user's own zodiac character (generic 肖 before submit).
+  const figGlyph = document.getElementById("figurine-glyph");
+  if (figGlyph) figGlyph.textContent = currentInfo?.animal?.cn || "肖";
+
+  const toItems = (arr, vars) => arr.map(li => `<li>${vars ? interpolate(li, vars) : li}</li>`).join("");
+  const asArr = (v) => (Array.isArray(v) ? v : []);
+  // Year-specific values (presiding year = selected forecast year).
+  const yv = yearPlacementVars(selectedYear);
+  const tipsList = document.querySelector('[data-i18n-list="tips.list"]');
+
   if (!currentInfo) {
-    // No submission yet — leave the static Dog-year defaults exactly as i18n set them.
+    // No user data — generic (any-zodiac) cards, plus bullets for the selected year.
+    frogList.innerHTML = toItems(asArr(t("placements.frog.list")).concat(t("placements.frog.year.tpl")), yv);
+    shipList.innerHTML = toItems(asArr(t("placements.ship.list")).concat(t("placements.ship.year.tpl")), yv);
+    if (figTitle) figTitle.textContent = t("placements.dog.title");
+    if (figTag)   figTag.textContent   = t("placements.dog.tag");
+    figList.innerHTML = toItems(asArr(t("placements.dog.list")));
+    if (tipsList) tipsList.innerHTML = toItems(asArr(t("tips.list")));
     return;
   }
 
-  const vars = placementVars(currentInfo);
+  const standing = computeAnnualStanding(currentInfo.animal.en, selectedYear);
+  const vars = Object.assign({}, yv, placementVars(currentInfo), { standingLabel: standing.label });
+  const figYearKey = ["ally", "liu"].includes(standing.type) ? "boost"
+                   : standing.type === "neutral" ? "steady"
+                   : "cure"; // benming, clash, xing, hai, po
 
-  // Card 1 — frog (universal title/tag, replace 2nd bullet)
-  const frogItems = t("placements.frog.list.personal");
-  if (Array.isArray(frogItems)) {
-    frogList.innerHTML = frogItems.map(li => `<li>${interpolate(li, vars)}</li>`).join("");
-  }
+  // Card 1 — frog (personal sector + this year's wealth stars)
+  frogList.innerHTML = toItems(asArr(t("placements.frog.list.personal")).concat(t("placements.frog.year.tpl")), vars);
 
-  // Card 2 — ship (universal title/tag, replace 2nd bullet)
-  const shipItems = t("placements.ship.list.personal");
-  if (Array.isArray(shipItems)) {
-    shipList.innerHTML = shipItems.map(li => `<li>${interpolate(li, vars)}</li>`).join("");
-  }
+  // Card 2 — ship (personal ally sector + this year's afflictions to avoid)
+  shipList.innerHTML = toItems(asArr(t("placements.ship.list.personal")).concat(t("placements.ship.year.tpl")), vars);
 
-  // Card 3 — figurine (rename + retag + repopulate)
+  // Card 3 — figurine (rename + retag + repopulate, plus Tai Sui standing for the year)
   if (figTitle) figTitle.textContent = interpolate(t("placements.figurine.title"), vars);
   if (figTag)   figTag.textContent   = interpolate(t("placements.figurine.tag"), vars);
-  const figItems = t("placements.figurine.list.personal");
-  if (Array.isArray(figItems)) {
-    figList.innerHTML = figItems.map(li => `<li>${interpolate(li, vars)}</li>`).join("");
+  figList.innerHTML = toItems(asArr(t("placements.figurine.list.personal")).concat(t(`placements.figurine.year.${figYearKey}`)), vars);
+
+  // Tips — swap the generic clash-zone tip (last item) for the user's own clash sector.
+  const tipsItems = asArr(t("tips.list"));
+  if (tipsList && tipsItems.length && vars.clash) {
+    const items = tipsItems.slice(0, -1).concat(interpolate(t("tips.clash.personal"), vars));
+    tipsList.innerHTML = toItems(items);
   }
+}
+
+// Values for the selected (presiding) year used by the placement cards.
+function yearPlacementVars(year) {
+  const y = getYearInfo(year);
+  const pl = (p) => (p === "C" ? t("stars.cell.center") : t(`dir.${p}`));
+  return {
+    year,
+    yearAnimal: t(`animal.${y.animal.en}`),
+    star8Dir:   pl(findStarPalace(y.flyingStars, 8)),
+    star9Dir:   pl(findStarPalace(y.flyingStars, 9)),
+    star5Dir:   pl(findStarPalace(y.flyingStars, 5)),
+    sanShaDir:  t(`dir.${y.sanShaDir}`),
+    taiSuiDir:  t(`dir.${y.taiSuiPalace}`)
+  };
 }
 
 /* ------------------------------------------------------------
@@ -1178,11 +1642,10 @@ function buildPrintSheet() {
       rows.push([
         t("print.sectors.clash", { animal: clashLocal }),
         `${clashRange} (${t(`dir.${cl.fixed}`)})`,
-        t("print.sectors.clash.note")
+        t("print.sectors.clash.note.tpl", { year: selectedYear })
       ]);
     }
-    const standingNote = t(`standing.${a.en}.note`);
-    const standingLabel = t(`standing.${a.en}.label`);
+    const standing = computeAnnualStanding(a.en, selectedYear);
     sectorsBlock = `
       <h2>${t("print.section.sectors")}</h2>
       <table class="ps-sectors">
@@ -1191,17 +1654,20 @@ function buildPrintSheet() {
         </tbody>
       </table>
       <div class="ps-standing">
-        <span class="ps-pill">${t("print.standing.title")}</span>
-        <b>${standingLabel}</b>
-        <p>${standingNote}</p>
+        <span class="ps-pill">${t("print.standing.title.tpl", { year: selectedYear })}</span>
+        <b>${standing.label}</b>
+        <p>${standing.note}</p>
+        <p>${standing.starNote}</p>
       </div>
     `;
   }
 
-  // ---- Flying stars (always shown, doesn't depend on submit) ----
+  // ---- Flying stars (always shown for selectedYear) ----
+  const yInfo = getYearInfo(selectedYear);
+  const stars = yInfo.flyingStars;
   const starsGrid = FS_GRID_LAYOUT.map(row => `
     <tr>${row.map(dir => {
-      const star = FLYING_STARS_2026[dir];
+      const star = stars[dir];
       const isCenter = dir === "C";
       const dirLabel = isCenter ? t("stars.cell.center") : t(`dir.short.${dir}`);
       return `<td class="ps-fs ps-fs-${star.tone}${isCenter ? " ps-fs-center" : ""}">
@@ -1210,11 +1676,13 @@ function buildPrintSheet() {
       </td>`;
     }).join("")}</tr>
   `).join("");
-  const starActions = ["NW","W","NE","S","SE","SW"].map(d =>
-    `<li>${t(`print.stars.action.${d}`)}</li>`
-  ).join("");
+  const starActions = [9, 8, 1, 5, 2, 7].map(num => {
+    const p = findStarPalace(stars, num);
+    const dirLabel = p === "C" ? t("stars.cell.center") : t(`dir.short.${p}`);
+    return `<li>${t(`print.stars.action.${num}`, { dir: dirLabel })}</li>`;
+  }).join("");
   const starsBlock = `
-    <h2>${t("print.section.stars")}</h2>
+    <h2>${t("print.section.stars.tpl", { year: selectedYear })}</h2>
     <div class="ps-stars-row">
       <table class="ps-fs-grid"><tbody>${starsGrid}</tbody></table>
       <div class="ps-fs-actions">
@@ -1245,17 +1713,24 @@ function buildPrintSheet() {
 
   // ---- How to ----
   const tips = t("print.howto.tips");
-  const howtoList = Array.isArray(tips) ? tips.map(t => `<li>${t}</li>`).join("") : "";
+  const howtoList = Array.isArray(tips) ? tips.map(tip => `<li>${tip}</li>`).join("") : "";
   const howtoBlock = `
     <h2>${t("print.section.howto")}</h2>
     <ol class="ps-howto">${howtoList}</ol>
   `;
 
+  const subtitle = t("print.subtitle.tpl", {
+    year: yInfo.year,
+    ganzhi: yInfo.ganzhi,
+    yearElement: t(`elem.${yInfo.stem.element}`),
+    yearAnimal: t(`animal.${yInfo.animal.en}`)
+  });
+
   root.innerHTML = `
     <article class="ps-doc" lang="${isZh ? "zh-Hant" : "en"}">
       <header class="ps-header">
         <div class="ps-eyebrow">${t("print.title")}</div>
-        <h1 class="ps-title">${t("print.subtitle")}</h1>
+        <h1 class="ps-title">${subtitle}</h1>
         <div class="ps-meta">${t("print.generated", { date: today })}</div>
       </header>
       <section class="ps-section">${identity}</section>
@@ -1277,12 +1752,9 @@ function generatePDF() {
   // Set a useful document title (becomes default filename in print-to-PDF).
   const prevTitle = document.title;
   const isZh = (typeof getLang === "function" && getLang() === "zh");
-  const animalSlug = currentInfo
-    ? (isZh
-        ? `${t(`animal.${currentInfo.animal.en}`)}-${currentInfo.effYear}`
-        : `${currentInfo.animal.en.toLowerCase()}-${currentInfo.effYear}`)
-    : (isZh ? "速查單" : "cheat-sheet");
-  document.title = `${isZh ? "旺財羅盤" : "Wealth Compass"} · ${animalSlug}`;
+  // Privacy: never put birth data or the user's sign in the title — browsers
+  // record page titles in history.
+  document.title = `${isZh ? "旺財羅盤" : "Wealth Compass"} · ${selectedYear} · ${isZh ? "速查單" : "cheat-sheet"}`;
   // Print on next tick so layout settles.
   setTimeout(() => {
     window.print();
@@ -1315,6 +1787,9 @@ function handleSubmit(e) {
   renderResult(info);
   renderKua(info.kua);
   renderPlacements();
+  buildStarList();
+  const sigil = document.getElementById("center-sigil");
+  if (sigil) sigil.textContent = info.animal.branch.trim().split(/\s+/).pop();
   // auto-enable kua overlay so the user immediately sees it on the dial
   const kuaToggle = document.getElementById("toggle-kua");
   if (kuaToggle && !kuaToggle.checked) kuaToggle.checked = true;
@@ -1342,6 +1817,10 @@ function resetFormFieldsOnly() {
   if (timeEl) timeEl.value = "12:00";
   const maleRadio = document.querySelector('input[name="gender"][value="male"]');
   if (maleRadio) maleRadio.checked = true;
+  // Keep forecast year synced instead of letting form.reset() revert it to option 0.
+  populateYearSelect();
+  const customWrap = document.getElementById("custom-year-wrap");
+  if (customWrap && selectedYear === defaultTargetYear()) customWrap.classList.add("hidden");
 }
 
 function setClearButtonVisible(visible) {
@@ -1358,26 +1837,26 @@ function clearAllUserData(opts) {
     if (!window.confirm(msg)) return false;
   }
 
-  // 1. Reset the in-memory state
+  // 1. Reset the in-memory state (and return forecast year to default upcoming LNY)
   currentInfo = null;
+  selectedYear = defaultTargetYear();
 
-  // 2. Reset the form to its default values (date/time/gender)
+  // 2. Reset the form to its default values (date/time/gender/forecast year)
   const form = document.getElementById("zodiac-form");
   if (form && typeof form.reset === "function") form.reset();
-  // form.reset() restores HTML defaults, but `value="12:00"` is the only
-  // default that's set in markup; date and gender go back to attribute defaults.
   const dateEl = document.getElementById("birth-date");
   const timeEl = document.getElementById("birth-time");
   if (dateEl) dateEl.value = "";
   if (timeEl) timeEl.value = "12:00";
   const maleRadio = document.querySelector('input[name="gender"][value="male"]');
   if (maleRadio) maleRadio.checked = true;
+  populateYearSelect();
 
   // 3. Hide & empty the zodiac result panel
   const zr = document.getElementById("zodiac-result");
   if (zr) {
     zr.classList.add("hidden");
-    zr.classList.remove("is-dog", "is-other");
+    zr.classList.remove("is-own");
     zr.innerHTML = "";
   }
 
@@ -1389,15 +1868,13 @@ function clearAllUserData(opts) {
 
   // 5. Restore default placement cards by resetting their data-i18n nodes back
   //    to the static keys, then re-applying static i18n so the active language
-  //    paints the Dog-year defaults again.
+  //    paints the generic (any-zodiac) defaults again.
   const figTitle = document.querySelector('[data-i18n="placements.dog.title"]');
   const figTag   = document.querySelector('[data-i18n="placements.dog.tag"]');
-  // These get rewritten by renderPlacements() with raw text; clear them so
-  // applyStaticI18n() can repopulate from the dictionary.
   if (figTitle) figTitle.textContent = "";
   if (figTag)   figTag.textContent   = "";
   const lists = [
-    'placements.frog.list', 'placements.ship.list', 'placements.dog.list'
+    'placements.frog.list', 'placements.ship.list', 'placements.dog.list', 'tips.list'
   ];
   lists.forEach(key => {
     const ul = document.querySelector(`[data-i18n-list="${key}"]`);
@@ -1416,12 +1893,16 @@ function clearAllUserData(opts) {
   // 8. Re-apply static i18n to repopulate the empty zones with translated text
   if (typeof applyStaticI18n === "function") applyStaticI18n();
 
-  // 9. Redraw compass arcs + labels in default Dog-year mode
+  // 9. Redraw dynamic year UI, compass arcs + labels
+  renderYearUI();
   buildCompass();
+  renderPlacements(); // currentInfo is null → resets the figurine glyph to generic
   renderOverlays();
 
   // 10. Hide the Clear button itself
   setClearButtonVisible(false);
+
+  if (opts && opts.quiet) return true;
 
   // 11. Scroll back to the form so the next user starts at the top of the flow
   const calc = document.getElementById("calculator");
@@ -1439,8 +1920,9 @@ function rebuildAll() {
   const slider = document.getElementById("rotation");
   const rot = slider ? +slider.value : 0;
 
+  populateYearSelect();
+  renderYearUI();
   buildCompass();
-  buildFlyingGrid();
   setRotation(rot);
 
   if (currentInfo) {
@@ -1460,8 +1942,9 @@ function init() {
     applyStaticI18n();
   }
 
+  populateYearSelect();
+  renderYearUI();
   buildCompass();
-  buildFlyingGrid();
 
   const slider = document.getElementById("rotation");
   slider.addEventListener("input", (e) => setRotation(+e.target.value));
@@ -1472,6 +1955,51 @@ function init() {
       slider.value = v;
       setRotation(v);
     });
+  });
+
+  // Forecast year selector + custom year input
+  const yearSelect = document.getElementById("target-year");
+  const customWrap = document.getElementById("custom-year-wrap");
+  const customInput = document.getElementById("target-year-custom");
+
+  if (yearSelect) {
+    yearSelect.addEventListener("change", () => {
+      if (yearSelect.value === "custom") {
+        if (customWrap) customWrap.classList.remove("hidden");
+        if (customInput) {
+          customInput.value = String(selectedYear);
+          customInput.focus();
+          customInput.select();
+        }
+      } else {
+        if (customWrap) customWrap.classList.add("hidden");
+        setTargetYear(Number(yearSelect.value));
+      }
+    });
+  }
+
+  if (customInput) {
+    const handleCustomYear = () => {
+      const raw = customInput.value.trim();
+      if (!/^\d{4}$/.test(raw)) return;
+      const num = Number(raw);
+      if (num >= MIN_FORECAST_YEAR && num <= MAX_FORECAST_YEAR) {
+        setTargetYear(num, { fromCustomInput: true });
+      }
+    };
+    customInput.addEventListener("input", handleCustomYear);
+    customInput.addEventListener("change", handleCustomYear);
+  }
+
+  // Step 04 Year switcher bar controls
+  document.getElementById("year-prev")?.addEventListener("click", () => {
+    setTargetYear(selectedYear - 1);
+  });
+  document.getElementById("year-next")?.addEventListener("click", () => {
+    setTargetYear(selectedYear + 1);
+  });
+  document.getElementById("year-upcoming-btn")?.addEventListener("click", () => {
+    setTargetYear(defaultTargetYear());
   });
 
   // Overlay toggles
@@ -1493,11 +2021,24 @@ function init() {
   // initial page load so a succeeding user never sees the previous person's
   // birth date/time/gender carried over by the browser. This runs even on
   // hard reload, back-forward cache restores (pageshow), and language toggles.
+  // PRIVACY: user data lives only in memory (currentInfo + the DOM). Nothing is
+  // written to localStorage/sessionStorage/cookies/URL, so a reload always
+  // starts empty. The only stored value is the UI language ("wc-lang").
   resetFormFieldsOnly();
+  // Some browsers restore form values after scripts run — blank them again on load.
+  window.addEventListener("load", () => { if (!currentInfo) resetFormFieldsOnly(); });
   window.addEventListener("pageshow", (e) => {
-    // bfcache restore (e.persisted === true) is the case where browsers
-    // re-display the page without re-running scripts — we still want a clean form.
-    if (e.persisted) resetFormFieldsOnly();
+    // bfcache restore (e.persisted === true) re-displays the page exactly as it
+    // was, results included, without re-running scripts — wipe everything.
+    if (e.persisted) {
+      clearAllUserData({ confirm: false, quiet: true });
+      resetFormFieldsOnly();
+    }
+  });
+  // Wipe in-memory data when the page is hidden for navigation/close, so a
+  // back/forward restore can never reveal the previous person's results.
+  window.addEventListener("pagehide", () => {
+    if (currentInfo) clearAllUserData({ confirm: false, quiet: true });
   });
 
   document.getElementById("example-btn").addEventListener("click", () => {
@@ -1517,6 +2058,7 @@ function init() {
     });
   }
 
+  renderPlacements();
   renderOverlays();
 }
 
