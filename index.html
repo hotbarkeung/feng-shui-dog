@@ -111,7 +111,7 @@
         <div class="toggle-group" role="group" aria-label="Compass overlays">
           <label class="toggle">
             <input type="checkbox" id="toggle-dog" checked>
-            <span data-i18n="compass.toggle.dog">Dog wealth sectors</span>
+            <span data-i18n="compass.toggle.dog">Zodiac wealth sectors</span>
           </label>
           <label class="toggle">
             <input type="checkbox" id="toggle-kua">
@@ -162,7 +162,7 @@
 
         <aside class="legend">
           <h3 data-i18n="compass.legend.title">Sector legend</h3>
-          <p class="legend-sub" data-i18n-html="compass.legend.sub">By default the Luo Pan shows the <b>Dog-year reference set</b>. Once you enter your birth date above, the gold and green arcs re-tune to <b>your</b> sign’s primary corner and trine allies.</p>
+          <p class="legend-sub" data-i18n-html="compass.legend.sub">Until you enter your birth date, the Luo Pan shows only the <b>universal Southeast wealth corner</b>. Once you do, gold and green arcs mark <b>your</b> sign’s primary corner and trine allies, and vermilion marks your clash sector.</p>
           <ul>
             <li><span class="dot dot-dog"></span><div><b data-i18n="compass.legend.primary.title">Primary corner</b><span data-i18n="compass.legend.primary.desc">Your own zodiac’s 30° sector — anchor your wealth enhancers here.</span></div></li>
             <li><span class="dot dot-tiger"></span><div><b data-i18n="compass.legend.allies.title">Trine allies (san he)</b><span data-i18n="compass.legend.allies.desc">The two signs four positions away from yours. Reinforce the primary corner.</span></div></li>
@@ -240,18 +240,18 @@
           <ul data-i18n-list="placements.ship.list"></ul>
         </article>
 
-        <article class="card card-dog">
+        <article class="card card-figurine">
           <div class="card-icon" aria-hidden="true">
             <svg viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.4">
-              <path d="M14 30 L14 18 L22 24 L34 24 L46 18 L50 32 L50 46 L40 50 L24 50 L14 46 Z"/>
-              <circle cx="26" cy="34" r="1.5" fill="currentColor"/>
-              <circle cx="40" cy="34" r="1.5" fill="currentColor"/>
-              <path d="M30 42 Q33 44 36 42"/>
-              <path d="M50 38 Q56 40 58 46"/>
+              <circle cx="32" cy="32" r="24"/>
+              <circle cx="32" cy="32" r="19" stroke-opacity=".45"/>
+              <text id="figurine-glyph" x="32" y="33" text-anchor="middle" dominant-baseline="middle"
+                    fill="currentColor" stroke="none" font-size="20" font-weight="600"
+                    font-family="&quot;Noto Serif SC&quot;, serif">肖</text>
             </svg>
           </div>
-          <h3 data-i18n="placements.dog.title">Dog Figurine</h3>
-          <p class="card-tag" data-i18n="placements.dog.tag">本命戌 · the self star</p>
+          <h3 data-i18n="placements.dog.title">Zodiac Figurine</h3>
+          <p class="card-tag" data-i18n="placements.dog.tag">本命 · the self star</p>
           <ul data-i18n-list="placements.dog.list"></ul>
         </article>
       </div>

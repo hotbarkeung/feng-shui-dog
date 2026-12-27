@@ -75,7 +75,8 @@ const I18N = {
     "compass.step": "03",
     "compass.heading": "Your wealth Luo Pan",
     "compass.intro": "Stand at the center of your home or office, face away from the wall, and align <b>0° / North</b> with your actual north (use any phone compass app). The highlighted rings are where to channel wealth chi.",
-    "compass.toggle.dog": "Dog wealth sectors",
+    "compass.toggle.dog": "Zodiac wealth sectors",
+    "compass.toggle.dog.tpl": "{animal} wealth sectors",
     "compass.toggle.kua": "My Kua directions",
     "compass.toggle.stars.tpl": "{year} Flying Stars",
     "compass.btn.pdf": "Print cheat sheet",
@@ -85,7 +86,7 @@ const I18N = {
     "compass.heading.label": "Compass heading",
     "compass.facing": "FACING",
     "compass.legend.title": "Sector legend",
-    "compass.legend.sub": "By default the Luo Pan shows the <b>Dog-year reference set</b>. Once you enter your birth date above, the gold and green arcs re-tune to <b>your</b> sign’s primary corner and trine allies.",
+    "compass.legend.sub": "Until you enter your birth date, the Luo Pan shows only the <b>universal Southeast wealth corner</b>. Once you do, gold and green arcs mark <b>your</b> sign’s primary corner and trine allies, and vermilion marks your clash sector.",
     "compass.legend.primary.title": "Primary corner",
     "compass.legend.primary.desc": "Your own zodiac’s 30° sector — anchor your wealth enhancers here.",
     "compass.legend.allies.title": "Trine allies (san he)",
@@ -145,7 +146,7 @@ const I18N = {
     "placements.frog.tag": "金蟾 · Chan Chu",
     "placements.frog.list": [
       "<b>Place at:</b> diagonal corner from the front door, inside the home looking <em>inward</em>.",
-      "<b>For Dog people:</b> activate the <b>NW Dog sector (307.5°–337.5°)</b> by placing the frog facing southeast into the room.",
+      "<b>For your sign:</b> enter your birth date in step 01 and this card will name your exact primary sector — place the frog there, facing inward into the room.",
       "<b>Coin in mouth</b> by day; remove at night so wealth \"rests\" inside the home.",
       "<b>Avoid:</b> bathrooms, kitchens, bedrooms, and pointing it directly at the front door."
     ],
@@ -159,7 +160,7 @@ const I18N = {
     "placements.ship.tag": "招財船 · sailing inward",
     "placements.ship.list": [
       "<b>Bow points inward</b> — never out of the door or window. Wealth must arrive, not depart.",
-      "<b>For Dog people:</b> dock it in the <b>Tiger ally sector (NE, 37.5°–67.5°)</b> so the bow points toward your NW Dog seat.",
+      "<b>For your sign:</b> dock it in one of your two trine-ally sectors so the bow points toward your own primary corner. Enter your birth date to see the exact degrees.",
       "<b>Load the deck</b> with gold ingots, coins tied in red string, and a small citrine cluster.",
       "<b>Best timing:</b> activate on the 1st and 15th of the lunar month with a clean cloth."
     ],
@@ -169,12 +170,12 @@ const I18N = {
       "<b>Load the deck</b> with gold ingots, coins tied in red string, and a small citrine cluster.",
       "<b>Best timing:</b> activate on the 1st and 15th of the lunar month with a clean cloth."
     ],
-    "placements.dog.title": "Dog Figurine",
-    "placements.dog.tag": "本命戌 · the self star",
+    "placements.dog.title": "Zodiac Figurine",
+    "placements.dog.tag": "本命 · the self star",
     "placements.dog.list": [
-      "<b>Primary placement:</b> the <b>NW Dog sector (307.5°–337.5°)</b> of your living room or office.",
-      "Choose <b>metal or earth-toned ceramic</b> — both elements support the Earth Dog.",
-      "Pair with a small <b>quartz cluster</b> or a Tiger pendant to seal the triangle of affinity.",
+      "<b>Primary placement:</b> your own zodiac sign’s 30° sector of the living room or office — enter your birth date to see it.",
+      "Choose <b>metal or earth-toned ceramic</b> — grounding finishes for steady wealth chi.",
+      "Pair with a small <b>quartz cluster</b> or a pendant of one of your trine allies to seal the triangle of affinity.",
       "Refresh annually before Lunar New Year with a wipe of pomelo leaf water."
     ],
     "placements.figurine.title": "{animal} Figurine",
@@ -194,8 +195,9 @@ const I18N = {
       "<b>Use a real compass.</b> Phone compass apps work — calibrate by drawing a figure-8 first. Hold flat, away from laptops and speakers.",
       "<b>Face away from a wall.</b> Sight along your home's longest axis. The reading on the front of the compass is your facing direction.",
       "<b>Map the sectors.</b> The wheel above is fixed to magnetic north. Rotate the dial above so 0° lines up with your reading; the highlighted arcs now show where in your room to place each cure.",
-      "<b>Avoid the Dragon clash zone.</b> 112.5°–127.5° (the first slice of SE) is a low-friction conflict for Dog natives — keep it tidy, don't load it with metal."
+      "<b>Avoid your clash zone.</b> The sign directly opposite yours (marked in vermilion once you enter your birth date) is a low-friction conflict sector — keep it tidy, don't load it with metal."
     ],
+    "tips.clash.personal": "<b>Avoid the {clash} clash zone.</b> {clashRange} ({clashFixed}) sits directly opposite your {animal} sector — keep it tidy, don't load it with metal.",
 
     // ---- Footer ----
     "footer.disclaimer": "Built as a guided Luo Pan. Feng Shui is an interpretive practice — use this tool as a structured starting point, not a guarantee.",
@@ -471,7 +473,8 @@ const I18N = {
     "compass.step": "03",
     "compass.heading": "你的旺財羅盤",
     "compass.intro": "站在家居或辦公室的中心,背向牆面,將<b>0° / 北</b>對齊真正的北方(可使用任何手機指南針 App)。亮起的環段就是你應集中財氣的位置。",
-    "compass.toggle.dog": "狗年財位",
+    "compass.toggle.dog": "生肖財位",
+    "compass.toggle.dog.tpl": "本命{animal}財位",
     "compass.toggle.kua": "我的卦位",
     "compass.toggle.stars.tpl": "{year} 流年飛星",
     "compass.btn.pdf": "列印速查單",
@@ -481,7 +484,7 @@ const I18N = {
     "compass.heading.label": "羅盤朝向",
     "compass.facing": "朝向",
     "compass.legend.title": "盤位圖例",
-    "compass.legend.sub": "羅盤預設顯示<b>戌狗年參考組合</b>。輸入出生日期後,金色與綠色弧段會自動切換為<b>你本命</b>的主位與三合貴人位。",
+    "compass.legend.sub": "輸入出生日期前,羅盤只顯示<b>通用東南財位</b>。輸入後,金色與綠色弧段會標示<b>你本命</b>的主位與三合貴人位,朱紅色則標示沖位。",
     "compass.legend.primary.title": "本命主位",
     "compass.legend.primary.desc": "你本命生肖的 30° 區段 — 將旺財擺設集中於此。",
     "compass.legend.allies.title": "三合貴人(三合)",
@@ -541,7 +544,7 @@ const I18N = {
     "placements.frog.tag": "金蟾 · Chan Chu",
     "placements.frog.list": [
       "<b>擺放位置:</b>大門對角的家中財位,面向<em>屋內</em>。",
-      "<b>戌狗本命者:</b>催動<b>西北戌狗位(307.5°–337.5°)</b>,讓金蟾面向東南進屋。",
+      "<b>按你的生肖:</b>於第 01 步輸入出生日期,此卡會列出你的本命主位 — 將金蟾放於該處,面向屋內。",
       "<b>口含銅錢</b>於日間放入,夜間取下,讓財氣「歇」於屋內。",
       "<b>避免:</b>洗手間、廚房、睡房,以及直接面向大門。"
     ],
@@ -555,7 +558,7 @@ const I18N = {
     "placements.ship.tag": "招財船 · 駛向屋內",
     "placements.ship.list": [
       "<b>船頭朝內</b> — 切勿出門出窗。財只可入,不可出。",
-      "<b>戌狗本命者:</b>停泊於<b>寅虎合位(東北 37.5°–67.5°)</b>,船頭直指西北戌狗主位。",
+      "<b>按你的生肖:</b>停泊於你兩個三合貴人位之一,船頭直指你的本命主位。輸入出生日期即可查看準確度數。",
       "<b>船載</b>金元寶、紅繩串錢、小黃水晶簇。",
       "<b>催動時機:</b>農曆初一、十五,以乾淨布拭抹啟動。"
     ],
@@ -565,12 +568,12 @@ const I18N = {
       "<b>船載</b>金元寶、紅繩串錢、小黃水晶簇。",
       "<b>催動時機:</b>農曆初一、十五,以乾淨布拭抹啟動。"
     ],
-    "placements.dog.title": "本命狗擺設",
-    "placements.dog.tag": "本命戌 · 自身之星",
+    "placements.dog.title": "本命生肖擺設",
+    "placements.dog.tag": "本命 · 自身之星",
     "placements.dog.list": [
-      "<b>主擺位置:</b>客廳或辦公室之<b>西北戌狗位(307.5°–337.5°)</b>。",
-      "宜選<b>金屬或大地色陶瓷</b> — 兩種五行均可助益土狗。",
-      "搭配小型<b>水晶簇</b>或寅虎掛飾,以鎖三合之氣。",
+      "<b>主擺位置:</b>客廳或辦公室中你本命生肖的 30° 方位 — 輸入出生日期即可查看。",
+      "宜選<b>金屬或大地色陶瓷</b> — 穩重質感助財氣久長。",
+      "搭配小型<b>水晶簇</b>或三合貴人生肖掛飾,以鎖三合之氣。",
       "每年春節前以柚葉水擦拭,以清舊納新。"
     ],
     "placements.figurine.title": "本命{animal}擺設",
@@ -590,8 +593,9 @@ const I18N = {
       "<b>使用真正的羅盤。</b>手機羅盤 App 可用 — 先以 8 字形動作校準。平放,遠離筆電與喇叭。",
       "<b>背牆而立。</b>沿屋宅最長軸線觀察。羅盤前方所讀數值即為朝向。",
       "<b>對應方位。</b>上方羅盤固定於磁北。轉動表盤令 0° 對齊你讀到的方位;亮起的弧段即顯示室內各擺設應放之處。",
-      "<b>避開辰龍沖位。</b>112.5°–127.5°(東南首段)對戌狗本命者為輕度沖煞 — 保持整潔,勿放重金屬器物。"
+      "<b>避開你的沖位。</b>與你生肖正對的方位(輸入出生日期後以朱紅色標示)為輕度沖煞 — 保持整潔,勿放重金屬器物。"
     ],
+    "tips.clash.personal": "<b>避開{clash}沖位。</b>{clashRange}({clashFixed})與你的{animal}位正對 — 保持整潔,勿放重金屬器物。",
 
     // ---- Footer ----
     "footer.disclaimer": "本工具為導引式羅盤。風水屬詮釋性實踐 — 請將此工具視為結構化起點,而非保證。",

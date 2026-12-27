@@ -552,13 +552,10 @@ const SECTORS_24M = [
   { key:"pig",     en:"Pig",     cn:"亥 Hai",   center:330 }
 ];
 
-// Default Dog-year wealth arcs (used before the user submits, and as the universal layer).
-const WEALTH_ARCS_DOG_YEAR = [
-  { cls:"se",    from:112.5, to:157.5, label:"Wealth SE" },
-  { cls:"tiger", from:37.5,  to:67.5,  label:"Tiger ally" },
-  { cls:"horse", from:157.5, to:187.5, label:"Horse ally" },
-  { cls:"dog",   from:307.5, to:337.5, label:"Dog primary" },
-  { cls:"clash", from:112.5, to:127.5, label:"Dragon clash" } // narrow
+// Default wealth arcs before the user submits: only the universal SE wealth
+// corner. Personal arcs (primary / allies / clash) follow the user's own zodiac.
+const WEALTH_ARCS_DEFAULT = [
+  { cls:"se",    from:112.5, to:157.5, label:"Wealth SE" }
 ];
 
 // Build a personalized list of wealth arcs based on the user's animal:
@@ -568,7 +565,7 @@ const WEALTH_ARCS_DOG_YEAR = [
 //   - their direct Clash sector (narrow 15° marker)
 function buildPersonalArcs(animalEn) {
   const a = findAnimal(animalEn);
-  if (!a) return WEALTH_ARCS_DOG_YEAR;
+  if (!a) return WEALTH_ARCS_DEFAULT;
   const kin = getKin(animalEn);
   const arcs = [];
   // Universal SE always first so it lays under the personal highlights
@@ -589,7 +586,7 @@ function buildPersonalArcs(animalEn) {
 function drawWealthArcs(layer, animalEn) {
   if (!layer) return;
   layer.innerHTML = "";
-  const arcs = animalEn ? buildPersonalArcs(animalEn) : WEALTH_ARCS_DOG_YEAR;
+  const arcs = animalEn ? buildPersonalArcs(animalEn) : WEALTH_ARCS_DEFAULT;
   arcs.forEach(a => {
     el("path", {
       d: arcStroke(R_SECTOR, a.from, a.to),
@@ -600,9 +597,9 @@ function drawWealthArcs(layer, animalEn) {
     }, layer);
   });
   // Recolor the zodiac ring labels so they match the current personalization.
-  // Default (no submission): highlight Dog (year), Horse + Tiger (Dog's allies), Snake (SE corner overlap).
+  // Default (no submission): only Snake (SE corner overlap) is highlighted.
   // Submitted: highlight the user's own sign (gold), their two trine allies (green),
-  //            their clash sign (vermilion), the SE-overlapping Snake (amber), and Dog (year, gold).
+  //            their clash sign (vermilion), and the SE-overlapping Snake (amber).
   recolorZodiacLabels(animalEn);
 }
 
@@ -613,12 +610,7 @@ function recolorZodiacLabels(animalEn) {
   const colorByKey = Object.create(null);
   // SE wealth corner always overlaps Snake — keep the amber highlight in both states.
   colorByKey["snake"] = "var(--c-se)";
-  if (!animalEn) {
-    // Dog-year defaults
-    colorByKey["dog"]   = "var(--c-dog)";
-    colorByKey["horse"] = "var(--c-horse)";
-    colorByKey["tiger"] = "var(--c-tiger)";
-  } else {
+  if (animalEn) {
     // Personalised: own sign in gold, allies in green, clash in vermilion.
     const a = findAnimal(animalEn);
     const kin = getKin(animalEn);
@@ -722,6 +714,12 @@ function renderOverlays() {
   const showDog = document.getElementById("toggle-dog")?.checked;
 
   // Hide/show wealth arcs and rebuild them personalized for the user's animal.
+  const wealthToggleLabel = document.querySelector('[data-i18n="compass.toggle.dog"]');
+  if (wealthToggleLabel) {
+    wealthToggleLabel.textContent = currentInfo?.animal
+      ? t("compass.toggle.dog.tpl", { animal: t(`animal.${currentInfo.animal.en}`) })
+      : t("compass.toggle.dog");
+  }
   const wealth = document.getElementById("wealth-layer");
   if (wealth) {
     wealth.style.display = showDog ? "" : "none";
@@ -838,7 +836,7 @@ function buildCompass() {
   });
 
   // Wealth-highlight arcs on top (toggleable layer). Drawn fresh each time so we can
-  // personalize per user. Uses default Dog-year arcs until a user submits.
+  // personalize per user. Shows only the universal SE corner until a user submits.
   drawWealthArcs(wealthLayer, null);
 
   // 24-Mountain dividing lines (every 15°)
@@ -853,13 +851,10 @@ function buildCompass() {
   const R_ANIMAL_LABEL = R_SECTOR + SECTOR_WIDTH/2 + 14;
   SECTORS_24M.forEach(s => {
     const p = polar(R_ANIMAL_LABEL, s.center);
-    const isWealth = ["dog","horse","tiger"].includes(s.key);
+    // Neutral initial colours; recolorZodiacLabels() personalises them below.
     const isSE = s.key === "snake"; // SE wealth area overlaps Snake
-    const fill = s.key === "dog" ? "var(--c-dog)"
-              : s.key === "horse" ? "var(--c-horse)"
-              : s.key === "tiger" ? "var(--c-tiger)"
-              : isSE ? "var(--c-se)"
-              : "var(--ink-dim)";
+    const isWealth = isSE;
+    const fill = isSE ? "var(--c-se)" : "var(--ink-dim)";
     const g = el("g", {
       transform: `translate(${p.x} ${p.y})`
     }, rotor);
@@ -884,6 +879,9 @@ function buildCompass() {
       t2.textContent = s.en;
     }
   });
+
+  // Colour the zodiac labels for the current user (own / allies / clash).
+  recolorZodiacLabels(currentInfo?.animal?.en || null);
 
   // Inner ring background
   el("circle", { cx:0, cy:0, r:R_CARDINAL + 18, class:"dial-ring-soft" }, rotor);
@@ -928,16 +926,16 @@ function buildCompass() {
   el("circle", { cx:0, cy:0, r:R_INNER + 10, class:"dial-center-ring" }, rotor);
   el("circle", { cx:0, cy:0, r:R_INNER, fill:"#0e0805", stroke:"var(--gold-deep)", "stroke-width":1 }, rotor);
 
-  // 8 Trigrams (Bagua) symbols inside the inner circle, positioned with NW for Dog highlight
+  // 8 Trigrams (Bagua) symbols inside the inner circle
   const trigrams = [
     { d:0,   sym:"☷", name:"Kun (Earth)" },        // hmm Kun is SW typically; we'll keep plain compass-only
   ];
-  // Skip Bagua to keep design clean; instead, place a small Dog mark at center.
+  // Skip Bagua to keep design clean; instead, place the user's branch mark at center.
 
   // Overlay layer (Kua + Flying Stars) — above sectors, below center sigil
   el("g", { id:"overlay-layer" }, rotor);
 
-  // Center sigil — user's branch character (or selected year / Dog default)
+  // Center sigil — user's branch character (or the selected forecast year's branch)
   const centerG = el("g", {}, rotor);
   el("circle", { cx:0, cy:0, r:30, fill:"#1a0e04", stroke:"var(--gold)", "stroke-width":1 }, centerG);
   const sigilChar = currentInfo
@@ -1301,10 +1299,10 @@ const KUA_TRIGRAM = {
    ------------------------------------------------------------ */
 function renderResult(info) {
   const el = document.getElementById("zodiac-result");
-  el.classList.remove("hidden", "is-dog", "is-other");
+  el.classList.remove("hidden", "is-own");
   const a = info.animal;
-  const isDog = a.en === "Dog";
-  el.classList.add(isDog ? "is-dog" : "is-other");
+  // Every sign gets the same highlighted card — the app follows the user's own zodiac.
+  el.classList.add("is-own");
 
   // Localised pieces
   const animalLocal = t(`animal.${a.en}`);
@@ -1396,7 +1394,7 @@ function renderResult(info) {
 /* ------------------------------------------------------------
    3b2. PERSONALIZED PLACEMENT CARDS
    Updates the three placement cards based on currentInfo. When no
-   user has submitted yet, leaves the static Dog-year defaults in place.
+   user has submitted yet, leaves the generic (any-zodiac) defaults in place.
    ------------------------------------------------------------ */
 function placementVars(info) {
   // Returns the var bag used by all personalized placement strings.
@@ -1413,6 +1411,10 @@ function placementVars(info) {
   const ally1Range = ally1
     ? (ally1.deg === 0 ? "345°–015°" : `${a1Lo}°–${a1Hi}°`)
     : "—";
+  const clash = kin.clash ? findAnimal(kin.clash) : null;
+  const clashRange = clash
+    ? (clash.deg === 0 ? "345°–015°" : `${norm(clash.deg - 15)}°–${norm(clash.deg + 15)}°`)
+    : "";
   // The Chinese branch character (last whitespace-separated token of "Chen 辰")
   const branchChar = a.branch.split(/\s+/).pop();
   return {
@@ -1424,7 +1426,10 @@ function placementVars(info) {
     ally1Fixed:   ally1 ? t(`dir.${ally1.fixed}`) : "—",
     ally1Range,
     ally2:        ally2 ? t(`animal.${ally2.en}`) : "—",
-    trine:        t(`elem.${kin.trine}`)
+    trine:        t(`elem.${kin.trine}`),
+    clash:        clash ? t(`animal.${clash.en}`) : "",
+    clashFixed:   clash ? t(`dir.${clash.fixed}`) : "",
+    clashRange
   };
 }
 
@@ -1444,8 +1449,12 @@ function renderPlacements() {
   const figList   = document.querySelector('[data-i18n-list="placements.dog.list"]');
   if (!frogList || !shipList || !figList) return;
 
+  // Figurine card icon shows the user's own zodiac character (generic 肖 before submit).
+  const figGlyph = document.getElementById("figurine-glyph");
+  if (figGlyph) figGlyph.textContent = currentInfo?.animal?.cn || "肖";
+
   if (!currentInfo) {
-    // No submission yet — leave the static Dog-year defaults exactly as i18n set them.
+    // No submission yet — leave the generic (any-zodiac) defaults exactly as i18n set them.
     return;
   }
 
@@ -1469,6 +1478,14 @@ function renderPlacements() {
   const figItems = t("placements.figurine.list.personal");
   if (Array.isArray(figItems)) {
     figList.innerHTML = figItems.map(li => `<li>${interpolate(li, vars)}</li>`).join("");
+  }
+
+  // Tips — swap the generic clash-zone tip (last item) for the user's own clash sector.
+  const tipsList = document.querySelector('[data-i18n-list="tips.list"]');
+  const tipsItems = t("tips.list");
+  if (tipsList && Array.isArray(tipsItems) && tipsItems.length && vars.clash) {
+    const items = tipsItems.slice(0, -1).concat(interpolate(t("tips.clash.personal"), vars));
+    tipsList.innerHTML = items.map(li => `<li>${li}</li>`).join("");
   }
 }
 
@@ -1818,7 +1835,7 @@ function clearAllUserData(opts) {
   const zr = document.getElementById("zodiac-result");
   if (zr) {
     zr.classList.add("hidden");
-    zr.classList.remove("is-dog", "is-other");
+    zr.classList.remove("is-own");
     zr.innerHTML = "";
   }
 
@@ -1830,13 +1847,13 @@ function clearAllUserData(opts) {
 
   // 5. Restore default placement cards by resetting their data-i18n nodes back
   //    to the static keys, then re-applying static i18n so the active language
-  //    paints the Dog-year defaults again.
+  //    paints the generic (any-zodiac) defaults again.
   const figTitle = document.querySelector('[data-i18n="placements.dog.title"]');
   const figTag   = document.querySelector('[data-i18n="placements.dog.tag"]');
   if (figTitle) figTitle.textContent = "";
   if (figTag)   figTag.textContent   = "";
   const lists = [
-    'placements.frog.list', 'placements.ship.list', 'placements.dog.list'
+    'placements.frog.list', 'placements.ship.list', 'placements.dog.list', 'tips.list'
   ];
   lists.forEach(key => {
     const ul = document.querySelector(`[data-i18n-list="${key}"]`);
@@ -1858,6 +1875,7 @@ function clearAllUserData(opts) {
   // 9. Redraw dynamic year UI, compass arcs + labels
   renderYearUI();
   buildCompass();
+  renderPlacements(); // currentInfo is null → resets the figurine glyph to generic
   renderOverlays();
 
   // 10. Hide the Clear button itself

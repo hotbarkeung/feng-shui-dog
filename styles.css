@@ -352,8 +352,7 @@ html[data-lang="zh"] .facing-label {
   background: linear-gradient(180deg, rgba(212,162,76,.06), transparent);
 }
 .result.hidden { display: none; }
-.result.is-dog { border-color: var(--gold); background: linear-gradient(180deg, rgba(212,162,76,.16), rgba(212,162,76,.02)); }
-.result.is-other { border-color: var(--line); }
+.result.is-own { border-color: var(--gold); background: linear-gradient(180deg, rgba(212,162,76,.16), rgba(212,162,76,.02)); }
 
 .result h3 {
   font-family: "Cormorant Garamond", serif; font-weight: 500;
@@ -367,7 +366,7 @@ html[data-lang="zh"] .facing-label {
 }
 .result .res-grid div b { display: block; color: var(--ink-mute); font-weight: 500; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 4px; }
 .result .res-grid div span { color: var(--ink); }
-.result.is-dog .res-grid div span.hi { color: var(--gold); }
+.result.is-own .res-grid div span.hi { color: var(--gold); }
 .result .res-msg { margin-top: 16px; color: var(--ink-dim); }
 
 /* 2026 Dog-year standing block */
