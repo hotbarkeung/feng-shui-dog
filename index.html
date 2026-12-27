@@ -38,15 +38,10 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-glow" aria-hidden="true"></div>
-      <p class="eyebrow" data-i18n="hero.eyebrow">Year of the Dog · 戌 · Earth Dog · Yang</p>
-      <h1><span data-i18n="hero.title.line1">Your wealth corners,</span><br/><span data-i18n="hero.title.line2_a">tuned to the </span><em data-i18n="hero.title.line2_em">Year of the Dog</em><span data-i18n="hero.title.line2_b">.</span></h1>
-      <p class="lede" data-i18n="hero.lede">A precision Luo Pan that reads any of the twelve zodiac signs — your fixed direction, your triangle of affinity, your personal best wealth corner, and how 2026 (Year of the Dog) affects you. Dog natives get a primary spotlight; everyone else gets a personalized overlay.</p>
-      <div class="hero-meta">
-        <span data-i18n-html="hero.meta.dog"><b>307.5°–337.5°</b> · Primary Dog sector (NW)</span>
-        <span data-i18n-html="hero.meta.horse"><b>157.5°–187.5°</b> · Horse ally (S)</span>
-        <span data-i18n-html="hero.meta.tiger"><b>37.5°–67.5°</b> · Tiger ally (NE)</span>
-        <span data-i18n-html="hero.meta.se"><b>112.5°–157.5°</b> · Southeast wealth</span>
-      </div>
+      <p class="eyebrow" id="hero-eyebrow"></p>
+      <h1><span data-i18n="hero.title.line1">Your wealth corners,</span><br/><span id="hero-title-year"></span></h1>
+      <p class="lede" id="hero-lede"></p>
+      <div class="hero-meta" id="hero-meta"></div>
     </section>
 
     <!-- CALCULATOR -->
@@ -60,7 +55,7 @@
       <form id="zodiac-form" class="form" autocomplete="off" novalidate>
         <div class="field">
           <label for="birth-date" data-i18n="calc.label.date">Birth date</label>
-          <input type="date" id="birth-date" required min="1900-01-01" max="2050-12-31" />
+          <input type="date" id="birth-date" required min="1900-01-01" max="2099-12-31" />
         </div>
         <div class="field">
           <label for="birth-time"><span data-i18n="calc.label.time">Birth time</span> <span class="hint" data-i18n="calc.hint.time">(local, sharpens hour pillar)</span></label>
@@ -71,6 +66,13 @@
           <div class="gender-group">
             <label class="gender-opt"><input type="radio" name="gender" value="male" checked><span data-i18n="calc.gender.male">Male</span></label>
             <label class="gender-opt"><input type="radio" name="gender" value="female"><span data-i18n="calc.gender.female">Female</span></label>
+          </div>
+        </div>
+        <div class="field field-year">
+          <label for="target-year"><span data-i18n="calc.label.year">Forecast year</span> <span class="hint" data-i18n="calc.hint.year">(annual stars &amp; Tai Sui)</span></label>
+          <select id="target-year" aria-label="Forecast year"></select>
+          <div id="custom-year-wrap" class="custom-year-wrap hidden">
+            <input type="number" id="target-year-custom" min="1900" max="2199" step="1" inputmode="numeric" />
           </div>
         </div>
         <div class="field field-actions">
@@ -117,7 +119,7 @@
           </label>
           <label class="toggle">
             <input type="checkbox" id="toggle-stars">
-            <span data-i18n="compass.toggle.stars">2026 Flying Stars</span>
+            <span id="toggle-stars-label">Flying Stars</span>
           </label>
         </div>
         <div class="toolbar-actions">
@@ -176,12 +178,22 @@
     <section id="stars" class="panel">
       <div class="panel-head">
         <span class="step" data-i18n="stars.step">04</span>
-        <h2 data-i18n="stars.heading">2026 Flying Stars · Year of the Fire Horse</h2>
-        <p data-i18n-html="stars.intro">The annual stars (流年飛星) move each Lunar New Year, energising and afflicting the eight palaces of your home. 2026 is governed by Star <b>3 Jade</b> at center. The grid below maps every star to its compass palace — boost the wealth stars, cure the misfortune ones.</p>
+        <h2 id="stars-heading">Annual Flying Stars</h2>
+        <p id="stars-intro"></p>
+      </div>
+
+      <div class="year-bar" role="region" aria-label="Forecast year switcher">
+        <button type="button" id="year-prev" class="year-step-btn" aria-label="Previous year">&#8249;</button>
+        <div class="year-bar-info">
+          <span id="year-bar-title" class="year-bar-title"></span>
+          <span id="year-bar-meta" class="year-bar-meta"></span>
+        </div>
+        <button type="button" id="year-next" class="year-step-btn" aria-label="Next year">&#8250;</button>
+        <button type="button" id="year-upcoming-btn" class="btn ghost year-reset-btn hidden"></button>
       </div>
 
       <div class="stars-wrap">
-        <div id="flying-grid" class="flying-grid" aria-label="Lo Shu grid of 2026 annual stars"></div>
+        <div id="flying-grid" class="flying-grid" aria-label="Lo Shu grid of annual stars"></div>
         <div class="stars-legend">
           <h3 data-i18n="stars.legend.title">Reading the stars</h3>
           <ul class="star-list" id="star-list"></ul>

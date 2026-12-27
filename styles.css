@@ -53,6 +53,7 @@ body {
     radial-gradient(900px 600px at -10% 30%, rgba(107,31,31,.18), transparent 60%),
     linear-gradient(180deg, #0a0604 0%, var(--bg) 40%, #0a0604 100%);
   min-height: 100vh;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 img, svg { display: block; max-width: 100%; }
@@ -234,18 +235,20 @@ html[data-lang="zh"] .facing-label {
 
 /* =================== FORM =================== */
 .form {
-  display: grid; grid-template-columns: 1fr 1fr 1fr auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1.6fr);
   gap: 18px;
-  align-items: end;
+  align-items: start;
 }
-@media (max-width: 1000px) { .form { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1080px) { .form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .form { grid-template-columns: 1fr; } }
-.field { display: flex; flex-direction: column; gap: 6px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field label {
   font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-mute);
 }
 .field .hint { text-transform: none; letter-spacing: 0; color: var(--ink-mute); font-size: 11px; }
-.field input {
+.field input:not([type="radio"]):not([type="checkbox"]),
+.field select {
   appearance: none; -webkit-appearance: none;
   background: var(--bg); border: 1px solid var(--line);
   color: var(--ink);
@@ -253,13 +256,36 @@ html[data-lang="zh"] .facing-label {
   border-radius: var(--r-2);
   font: inherit;
   color-scheme: dark;
+  width: 100%;
   transition: border-color .2s, box-shadow .2s;
 }
-.field input:focus {
+.field select {
+  padding-right: 34px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23d4a24c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 8px;
+}
+.field select option {
+  background: var(--bg-2);
+  color: var(--ink);
+}
+.field input:not([type="radio"]):not([type="checkbox"]):focus,
+.field select:focus {
   outline: none; border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(212,162,76,.18);
 }
-.field-actions { flex-direction: row; gap: 10px; align-items: stretch; }
+.custom-year-wrap { margin-top: 8px; }
+.custom-year-wrap.hidden { display: none; }
+.custom-year-wrap input { width: 100%; }
+.field-actions {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
 
 /* Gender radio group */
 .gender-group { display: flex; gap: 8px; }
@@ -649,6 +675,73 @@ html[data-lang="zh"] .facing-label {
 .btn-clear[hidden],
 .btn-clear.is-hidden { display: none !important; }
 
+/* =================== YEAR SWITCHER BAR =================== */
+.year-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 22px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-2);
+}
+.year-step-btn {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all .15s;
+  flex-shrink: 0;
+}
+.year-step-btn:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(212,162,76,.08);
+}
+.year-step-btn:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+.year-bar-info {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.year-bar-title {
+  font-family: "Cormorant Garamond", "Noto Serif TC", serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--gold);
+  line-height: 1.25;
+}
+html[data-lang="zh"] .year-bar-title {
+  font-family: "Noto Serif TC", "Cormorant Garamond", serif;
+  font-size: 18px;
+}
+.year-bar-meta {
+  font-size: 13px;
+  color: var(--ink-dim);
+  line-height: 1.4;
+}
+.year-reset-btn {
+  padding: 8px 14px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+.year-reset-btn.hidden { display: none; }
+
 /* =================== FLYING STARS GRID =================== */
 .stars-wrap {
   display: grid;
@@ -721,7 +814,7 @@ html[data-lang="zh"] .facing-label {
 .star-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 .star-list li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; font-size: 13px; }
 .star-list li b { color: var(--ink); }
-.star-list li span:not(.star-chip) { display: block; color: var(--ink-mute); line-height: 1.55; margin-top: 2px; }
+.star-list li span:not(.star-chip):not(.star-badge) { display: block; color: var(--ink-mute); line-height: 1.55; margin-top: 2px; }
 .star-list li em { color: var(--gold); font-style: italic; }
 .star-chip {
   width: 32px; height: 32px;
@@ -734,6 +827,35 @@ html[data-lang="zh"] .facing-label {
 .star-chip.s-good { background: var(--gold); color: #1a0e04; }
 .star-chip.s-bad  { background: var(--oxblood); color: #f4ead8; }
 .star-chip.s-warn { background: #2f5a47; color: var(--ink); border: 1px solid var(--jade-soft); }
+.star-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  border: 1px solid var(--gold-deep);
+  color: var(--gold);
+  background: rgba(212,162,76,.10);
+  font-weight: 500;
+}
+html[data-lang="zh"] .star-badge {
+  text-transform: none;
+  letter-spacing: .04em;
+  font-size: 11px;
+}
+.star-badge.is-taisui {
+  border-color: rgba(200,58,42,.6);
+  color: #e9a199;
+  background: rgba(200,58,42,.12);
+}
+.star-badge.is-se {
+  border-color: rgba(209,138,63,.55);
+  color: var(--c-se);
+  background: rgba(209,138,63,.10);
+}
 
 /* =================== COMPASS SVG STYLE =================== */
 .dial-bg { fill: #1a1108; }
