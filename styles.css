@@ -286,6 +286,26 @@ html[data-lang="zh"] .facing-label {
   align-items: center;
   flex-wrap: wrap;
 }
+/* Keep every control (date, time, gender, year) on the same line even when
+   a label wraps onto two lines (long hints, Chinese text, narrow columns).
+   Each field spans 3 parent rows: label / control / optional custom input. */
+.field input:not([type="radio"]):not([type="checkbox"]),
+.field select { min-height: 52px; }
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 561px) {
+    .form { row-gap: 6px; }
+    .form > .field:not(.field-actions) {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      row-gap: 6px;
+      margin-bottom: 10px;
+    }
+    .form > .field:not(.field-actions) > label { align-self: end; }
+    .form > .field:not(.field-actions) > .custom-year-wrap { margin-top: 2px; }
+    .form > .field-actions { margin-top: 4px; }
+  }
+}
 
 /* Gender radio group */
 .gender-group { display: flex; gap: 8px; }
@@ -294,7 +314,7 @@ html[data-lang="zh"] .facing-label {
   padding: 13px 14px;
   border: 1px solid var(--line); border-radius: var(--r-2);
   background: var(--bg); color: var(--ink-dim);
-  cursor: pointer; font-size: 14px; flex: 1;
+  cursor: pointer; font-size: 14px; flex: 1; min-height: 52px;
   transition: border-color .2s, color .2s, background .2s;
   user-select: none;
 }

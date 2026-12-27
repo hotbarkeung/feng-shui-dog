@@ -7,8 +7,8 @@
 const I18N = {
   en: {
     // ---- Page meta ----
-    "page.title": "Wealth Compass — Year of the Dog",
-    "page.description": "Interactive Feng Shui wealth compass tuned for Year of the Dog people. Find your personal wealth sectors and place your Money Frog, Wealth Ship, and Dog figurine with confidence.",
+    "page.title": "Wealth Compass — Feng Shui Annual Forecast",
+    "page.description": "Interactive Feng Shui wealth compass with annual flying stars for any year. Find your personal wealth sectors and place your Money Frog, Wealth Ship, and zodiac figurine with confidence.",
 
     // ---- Header ----
     "brand.name": "Wealth Compass",
@@ -403,8 +403,8 @@ const I18N = {
 
   zh: {
     // ---- Page meta ----
-    "page.title": "旺財羅盤 · 戌狗之年",
-    "page.description": "為戌狗年量身打造的互動式風水旺財羅盤。找出你的個人財位,精準擺放金蟾、招財船與本命狗擺設。",
+    "page.title": "旺財羅盤 · 流年風水",
+    "page.description": "互動式風水旺財羅盤,可推算任何年份的流年飛星。找出你的個人財位,精準擺放金蟾、招財船與本命生肖擺設。",
 
     // ---- Header ----
     "brand.name": "旺財羅盤",
